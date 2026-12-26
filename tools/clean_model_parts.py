@@ -1,164 +1,176 @@
 #!/usr/bin/env python3
-"""Fix ghost hands: model parts are overlapping horizontal strips, so the hand
-pixels exist in upper_arm+forearm+hand. Clip each limb part to a capsule
-around its own bone segment (shoulder-elbow, elbow-wrist, wrist-tip) so each
-pixel belongs to one segment. Torso/cloth/hips stay complete underneath.
-Then render rigid-segment poses (BoneDry-style single-bone bind) as proof,
-and emit separate SVG polygons per part for BoneDry."""
-import json, math, os
+"""Clean neon model parts (all 60).
+
+Parts were cut as overlapping horizontal strips, so arm/hand pixels exist in
+upper_arm+forearm+hand and baked into torso/cloth/hips -> ghost hands when
+moving. Partition every arm pixel to its nearest bone segment inside a
+capsule (duplication -> 0), clip legs to y-bands, erase baked arm/hand from
+underlayers with nearest-opaque fill, drop disconnected background wedges.
+
+Usage: clean_model_parts.py MODEL_DIR... [--dry-run]
+       clean_model_parts.py --all ROOT [--dry-run]
+One JSON audit line per model. In-place unless --dry-run.
+"""
+import json, os, sys
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image
 from scipy import ndimage
 
-BASE = os.path.expanduser('~/workspace/your_files/neon-models/sheet09-01-pirate')
-OUT = os.path.expanduser('~/workspace/bonedry-fix')
-m = json.load(open(BASE + '/model.json'))
-W, H = m['canvas']['width'], m['canvas']['height']
-parts = {p['name']: p for p in m['parts']}
-imgs = {n: np.array(Image.open(BASE + '/' + p['file'])).copy() for n, p in parts.items()}
+ARM = [('upper_arm', 0, 1), ('forearm', 1, 2), ('hand', 2, 3)]
 
-def pivot(n):
-    x, y = parts[n]['pivot']; return np.array([x * W, y * H])
 
-# joints: shoulder/elbow/wrist from pivots, tip extrapolated past wrist
-J = {}
-for s in ('left', 'right'):
-    J[s] = [pivot(f'upper_arm_{s}'), pivot(f'forearm_{s}'), pivot(f'hand_{s}')]
-    J[s].append(J[s][2] + (J[s][2] - J[s][1]) * 0.55)
-
-yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-def capsule(a, b, r):
-    ab = b - a; t = np.clip(((xx - a[0]) * ab[0] + (yy - a[1]) * ab[1]) / (ab @ ab), 0, 1)
-    dx = xx - (a[0] + t * ab[0]); dy = yy - (a[1] + t * ab[1])
-    return dx * dx + dy * dy <= r * r
-
-clean = {}
-seg = [('upper_arm', 0, 1, 115), ('forearm', 1, 2, 100), ('hand', 2, 3, 90),
-       ('thigh', None, None, 0), ('shin', None, None, 0), ('foot', None, None, 0)]
-def segdist(a, b):
-    ab = b - a; t = np.clip(((xx - a[0]) * ab[0] + (yy - a[1]) * ab[1]) / (ab @ ab), 0, 1)
+def seg_dist2(xx, yy, a, b):
+    ab = b - a
+    t = np.clip(((xx - a[0]) * ab[0] + (yy - a[1]) * ab[1]) / (float(ab @ ab) or 1.0), 0, 1)
     return (xx - (a[0] + t * ab[0])) ** 2 + (yy - (a[1] + t * ab[1])) ** 2
 
-for s in ('left', 'right'):
-    dists = [segdist(J[s][i], J[s][j]) for _, i, j, _ in seg[:3]]
-    owner = np.argmin(np.stack(dists), 0)
-    for k, (name, i, j, r) in enumerate(seg[:3]):
-        n = f'{name}_{s}'; im = imgs[n].copy()
-        side = (xx < 330) if s == 'left' else (xx > 560)
-        keep = capsule(J[s][i], J[s][j], r) & (owner == k) & side
-        im[~keep] = 0; clean[n] = im
-# legs: clip by y bands between pivots to stop strip duplication
-for s in ('left', 'right'):
-    hip = pivot('hips')[1] + 160; knee = pivot(f'shin_{s}')[1]; ankle = pivot(f'foot_{s}')[1]
-    for n, y0, y1 in [(f'thigh_{s}', hip - 260, knee + 90), (f'shin_{s}', knee - 60, ankle + 40),
-                      (f'foot_{s}', ankle - 60, H)]:
-        im = imgs[n].copy(); im[:int(y0)] = 0; im[int(y1):] = 0; clean[n] = im
-for n in ('cloth', 'hips', 'torso', 'head', 'weapon'):
-    clean[n] = imgs[n].copy()
-# erase baked arm/hand pixels from underlayers, nearest-fill from surroundings
-arm_mask = np.zeros((H, W), bool)
-for s in ('left', 'right'):
-    for i, j, r in [(0, 1, 150), (1, 2, 132), (2, 3, 112)]:
-        arm_mask |= capsule(J[s][i], J[s][j], r)
-for n in ('cloth', 'hips', 'torso'):
-    im = clean[n]; hole = arm_mask & (im[:, :, 3] > 20)
-    _, inds = ndimage.distance_transform_edt(hole, return_indices=True)
-    im[hole] = im[tuple(inds[:, hole])] if False else im[inds[0][hole], inds[1][hole]]
-    clean[n] = im
 
-# strip baked background panel (mid blue ~55,88,127) from body parts, keep neon rim
-for n, im in clean.items():
-    if n == 'weapon': continue
-    r, g, b = im[:, :, 0].astype(int), im[:, :, 1].astype(int), im[:, :, 2].astype(int)
-    panel = ((b > 85) & (g > 55) & (g < 140) & (b - r > 45) & (r > 38)) | ((b > 68) & (b < 155) & (g < 72) & (r < 42))
-    im[panel] = 0
-os.makedirs(OUT + '/parts-clean', exist_ok=True)
-for n, im in clean.items():
-    Image.fromarray(im).save(f'{OUT}/parts-clean/{n}.png')
+def overlap(imgs):
+    names = [f'{k}_{s}' for s in ('left', 'right') for k, _, _ in ARM]
+    masks = [(imgs[n][:, :, 3] > 20) for n in names if n in imgs]
+    return sum(int((masks[i] & masks[j]).sum())
+               for i in range(len(masks)) for j in range(i + 1, len(masks)))
 
-# overlap audit: hand pixels duplicated across arm parts, before vs after
-def overlap(d, s):
-    a = [d[f'{k}_{s}'][:, :, 3] > 20 for k in ('upper_arm', 'forearm', 'hand')]
-    return int((a[0] & a[1]).sum() + (a[1] & a[2]).sum() + (a[0] & a[2]).sum())
-audit = {s: {'before': overlap(imgs, s), 'after': overlap(clean, s)} for s in ('left', 'right')}
-print('overlap audit', audit)
 
-# --- rigid pose render: rotate forearm+hand about elbow, upper about shoulder
-def rot(im, center, deg):
-    return Image.fromarray(im).rotate(deg, resample=Image.BICUBIC, center=tuple(center))
-
-def pose(deg_upper, deg_fore):
-    canvas = Image.new('RGBA', (W, H), (8, 16, 34, 255))
-    order = ['cloth', 'thigh_left', 'shin_left', 'foot_left', 'thigh_right', 'shin_right',
-             'foot_right', 'hips', 'torso', 'upper_arm_right', 'forearm_right', 'hand_right',
-             'weapon', 'head']
-    for n in order:
-        canvas.alpha_composite(Image.fromarray(clean[n]))
-    # left arm on top, rigid segments
-    sh, el, wr = J['left'][:3]
-    canvas.alpha_composite(rot(clean['upper_arm_left'], sh, deg_upper))
-    # elbow position after upper rotation
-    th = math.radians(-deg_upper)
-    el2 = sh + np.array([math.cos(th) * (el[0]-sh[0]) - math.sin(th) * (el[1]-sh[1]),
-                         math.sin(th) * (el[0]-sh[0]) + math.cos(th) * (el[1]-sh[1])])
-    for n in ('forearm_left', 'hand_left'):
-        im = rot(clean[n], el, deg_upper + deg_fore)
-        # shift so elbow maps to el2
-        shifted = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-        shifted.alpha_composite(im, (int(el2[0]-el[0]), int(el2[1]-el[1])))
-        canvas.alpha_composite(shifted)
-    return canvas
-
-poses = [(0, 0), (6, 32), (12, 64), (-4, -22)]
-strip = Image.new('RGBA', (W * 2, H // 2), (8, 16, 34, 255))
-for i, (u, f) in enumerate(poses):
-    p = pose(u, f).resize((W // 2, H // 2))
-    strip.alpha_composite(p, (i * W // 2, 0))
-strip.convert('RGB').save(os.path.expanduser('~/workspace/your_files/bonedry-fix/pirate-clean-arm-proof.jpg'), quality=88)
-
-# --- SVG polygons per cleaned part (angular silhouette) for BoneDry
-def silhouette(im, cx, cy, scale=0.5):
+def drop_wedges(im):
+    """Remove alpha islands far from the main component (baked bg wedges);
+    keep components >=2% of main or within 24px of it."""
     a = im[:, :, 3] > 20
-    a = ndimage.binary_closing(a, np.ones((9, 9)))
+    if not a.any():
+        return im, 0
     lab, n = ndimage.label(a)
-    if n == 0: return []
-    a = lab == (np.argmax(ndimage.sum(a, lab, range(1, n + 1))) + 1)
-    ys, xs = np.where(a)
-    pts = []
-    for k in range(72):
-        ang = 2 * math.pi * k / 72; d = np.array([math.cos(ang), math.sin(ang)])
-        rel = np.stack([xs - cx, ys - cy], 1).astype(np.float32)
-        proj = rel @ d; perp = np.abs(rel @ np.array([-d[1], d[0]]))
-        sel = perp < 14
-        if sel.any():
-            r = proj[sel].max(); pts.append((cx + d[0] * r, cy + d[1] * r))
-    return [(x * scale, y * scale) for x, y in pts]
+    if n <= 1:
+        return im, 0
+    sizes = ndimage.sum(a, lab, range(1, n + 1))
+    main = int(np.argmax(sizes)) + 1
+    near = ndimage.binary_dilation(lab == main, iterations=24)
+    keep = lab == main
+    for i, sz in enumerate(sizes, 1):
+        if i != main and sz >= 0.005 * sizes[main - 1] and (sz >= 0.02 * sizes[main - 1] or (near & (lab == i)).any()):
+            keep |= lab == i
+    removed = int((a & ~keep).sum())
+    if removed:
+        im = im.copy(); im[a & ~keep] = 0
+    return im, removed
 
-colors = {'torso': '#0a2a4a', 'cloth': '#082038', 'hips': '#0a2a4a', 'head': '#0d3358',
-          'upper_arm_left': '#0d3a66', 'forearm_left': '#0d3a66', 'hand_left': '#12507f',
-          'upper_arm_right': '#0d3a66', 'forearm_right': '#0d3a66', 'hand_right': '#12507f',
-          'thigh_left': '#0a2a4a', 'thigh_right': '#0a2a4a', 'shin_left': '#082038',
-          'shin_right': '#082038', 'foot_left': '#06182c', 'foot_right': '#06182c', 'weapon': '#7fb6d9'}
-centers = {'torso': pivot('torso') + [0, 260], 'cloth': pivot('cloth') + [0, 200],
-           'hips': pivot('hips') + [0, 60], 'head': pivot('head') + [0, -60], 'weapon': pivot('weapon') + [180, 160]}
-for s in ('left', 'right'):
-    centers[f'upper_arm_{s}'] = (J[s][0] + J[s][1]) / 2
-    centers[f'forearm_{s}'] = (J[s][1] + J[s][2]) / 2
-    centers[f'hand_{s}'] = (J[s][2] + J[s][3]) / 2
-    centers[f'thigh_{s}'] = pivot(f'thigh_{s}') + [0, 200]
-    centers[f'shin_{s}'] = pivot(f'shin_{s}') + [0, 120]
-    centers[f'foot_{s}'] = pivot(f'foot_{s}') + [0, 30]
 
-svg = [f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W//2} {H//2}">']
-for n in ['cloth', 'thigh_left', 'shin_left', 'foot_left', 'thigh_right', 'shin_right', 'foot_right',
-          'hips', 'torso', 'upper_arm_right', 'forearm_right', 'hand_right', 'upper_arm_left',
-          'forearm_left', 'hand_left', 'head', 'weapon']:
-    pts = silhouette(clean[n], centers[n][0], centers[n][1])
-    if len(pts) > 8:
-        svg.append(f'<polygon id="{n}" fill="{colors[n]}" stroke="#1e9be0" stroke-width="3" points="'
-                   + ' '.join(f'{x:.0f},{y:.0f}' for x, y in pts) + '"/>')
-svg.append('</svg>')
-open(OUT + '/pirate-parts.svg', 'w').write('\n'.join(svg))
-json.dump({'joints': {s: [j.tolist() for j in J[s]] for s in J}, 'audit': audit},
-          open(OUT + '/audit.json', 'w'), indent=1)
-print('done')
+def radius(k, length, s):
+    return max(0.48 * length, 60 * s) if k == 'hand' else max(0.30 * length, 65 * s)
+
+
+def clean_model(base, dry=False):
+    m = json.load(open(os.path.join(base, 'model.json')))
+    W, H = m['canvas']['width'], m['canvas']['height']
+    s = H / 2040.0
+    parts = {p['name']: p for p in m['parts']}
+    imgs = {n: np.array(Image.open(os.path.join(base, p['file'])).convert('RGBA')).copy()
+            for n, p in parts.items()}
+    before = overlap(imgs)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+
+    def pivot(n):
+        x, y = parts[n]['pivot']
+        return np.array([x * W, y * H], dtype=np.float64)
+
+    J = {}
+    for side in ('left', 'right'):
+        sh, el = pivot(f'upper_arm_{side}'), pivot(f'forearm_{side}')
+        wr = el + (el - sh) * 0.85 if parts[f'hand_{side}'].get('empty') else pivot(f'hand_{side}')
+        J[side] = [sh, el, wr, wr + (wr - el) * 0.55]
+
+    segs, dists = [], []
+    for side in ('left', 'right'):
+        for k, i, j in ARM:
+            a, b = J[side][i], J[side][j]
+            segs.append((f'{k}_{side}', radius(k, float(np.linalg.norm(b - a)), s)))
+            dists.append(seg_dist2(xx, yy, a, b))
+    owner = np.argmin(np.stack(dists), 0)
+    clean = {}
+    for idx, (name, r) in enumerate(segs):
+        im = imgs[name].copy()
+        im[~((owner == idx) & (dists[idx] <= r * r))] = 0
+        clean[name] = im
+    for side in ('left', 'right'):
+        hip = pivot('hips')[1] + 160 * s
+        knee, ankle = pivot(f'shin_{side}')[1], pivot(f'foot_{side}')[1]
+        for name, y0, y1 in [(f'thigh_{side}', hip - 260 * s, knee + 90 * s),
+                             (f'shin_{side}', knee - 60 * s, ankle + 40 * s),
+                             (f'foot_{side}', ankle - 60 * s, H)]:
+            im = imgs[name].copy()
+            im[:max(int(y0), 0)] = 0; im[int(y1):] = 0
+            clean[name] = im
+    for n in imgs:
+        clean.setdefault(n, imgs[n].copy())
+
+    # baked = underlayer pixel duplicated (near-identical colour) in an arm part
+    arm_mask = np.zeros((H, W), bool)
+    arm_rgb = np.zeros((H, W, 3), np.int16)
+    for side in ('left', 'right'):
+        for k, i, j in ARM:
+            a = imgs[f'{k}_{side}']
+            sel = a[:, :, 3] > 20
+            arm_mask |= sel
+            arm_rgb[sel] = a[sel, :3]
+    baked = 0
+    for n in ('cloth', 'hips', 'torso'):
+        if n not in clean:
+            continue
+        im = clean[n]
+        close = np.abs(im[:, :, :3].astype(np.int16) - arm_rgb).max(2) <= 24
+        hole = arm_mask & close & (im[:, :, 3] > 20)
+        src = (im[:, :, 3] > 20) & ~hole
+        if hole.any() and src.any():
+            _, inds = ndimage.distance_transform_edt(~src, return_indices=True)
+            im[hole] = im[inds[0][hole], inds[1][hole]]
+            baked += int(hole.sum())
+        clean[n] = im
+    comp = np.zeros((H, W, 4), np.uint8)
+    for p in sorted(m['parts'], key=lambda p: p['z']):
+        im = clean[p['name']].astype(np.float32)
+        al = im[:, :, 3:4] / 255.0
+        comp = (im * al + comp * (1 - al)).astype(np.uint8)
+    rgb = comp[:, :, :3].astype(int); mx, mn = rgb.max(2), rgb.min(2)
+    rim = (comp[:, :, 3] > 20) & (mx > 100) & ((mx - mn) > 40)
+    barrier = ndimage.binary_dilation(rim, iterations=max(int(24 * s), 6))
+    lab, _ = ndimage.label(~barrier)
+    border = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    outside = np.isin(lab, list(border))
+    # guard: if flood leaked into the body (crawl/odd poses), skip bg removal
+    opaque = comp[:, :, 3] > 20
+    if opaque.any() and (outside & opaque).sum() > 0.68 * opaque.sum():
+        outside = np.zeros_like(outside)
+    wedges = 0
+    for n in list(clean):
+        if n != 'weapon':
+            gone = outside & (clean[n][:, :, 3] > 20)
+            wedges += int(gone.sum()); clean[n][gone] = 0
+        if n != 'weapon':
+            clean[n], removed = drop_wedges(clean[n]); wedges += removed
+
+    after = overlap(clean)
+    retained = {n: round(float((clean[n][:, :, 3] > 20).sum()) /
+                          max(float((imgs[n][:, :, 3] > 20).sum()), 1), 3) for n in clean}
+    audit = {'model': m['name'], 'overlap_before': before, 'overlap_after': after,
+             'baked_erased_px': baked, 'wedge_removed_px': wedges,
+             'min_part_retained': min(retained.values()),
+             'worst_parts': sorted(retained.items(), key=lambda kv: kv[1])[:3]}
+    if not dry:
+        for n, im in clean.items():
+            Image.fromarray(im).save(os.path.join(base, parts[n]['file']))
+        m['cleaned'] = {'overlap_after': after, 'baked_erased_px': baked,
+                        'wedge_removed_px': wedges}
+        json.dump(m, open(os.path.join(base, 'model.json'), 'w'), indent=1)
+    return audit
+
+
+if __name__ == '__main__':
+    dry = '--dry-run' in sys.argv
+    args = [a for a in sys.argv[1:] if a != '--dry-run']
+    if args and args[0] == '--all':
+        root = os.path.expanduser(args[1])
+        dirs = sorted(os.path.join(root, d) for d in os.listdir(root)
+                      if os.path.exists(os.path.join(root, d, 'model.json')))
+    else:
+        dirs = [os.path.expanduser(a) for a in args]
+    for d in dirs:
+        print(json.dumps(clean_model(d, dry)), flush=True)

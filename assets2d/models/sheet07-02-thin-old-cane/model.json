@@ -311,5 +311,10 @@
   1.0,
   0.45,
   0.7
- ]
+ ],
+ "cleaned": {
+  "overlap_after": 0,
+  "baked_erased_px": 273474,
+  "wedge_removed_px": 590358
+ }
 }

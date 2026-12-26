@@ -326,6 +326,7 @@ pub enum Fx {
     Aura { r: (usize, usize), p: (f32, f32), col: C },
     Beam { r: (usize, usize), a: (f32, f32), b: (f32, f32), col: C },
     Clash { r: (usize, usize), p: (f32, f32) },
+    Ball { r: (usize, usize), p: (f32, f32), col: C },
     Slash { f: usize, a: (f32, f32), b: (f32, f32), col: C },
     Flash { f: usize },
     Shake { r: (usize, usize), amp: f32 },
@@ -350,6 +351,7 @@ pub fn read_fx(path: &str) -> Result<Vec<Fx>, String> {
             Some("aura") => Fx::Aura { r: (int(2)?, int(3)?), p: (num(4)?, num(5)?), col: col(6)? },
             Some("beam") => Fx::Beam { r: (int(2)?, int(3)?), a: (num(4)?, num(5)?), b: (num(6)?, num(7)?), col: col(8)? },
             Some("clash") => Fx::Clash { r: (int(2)?, int(3)?), p: (num(4)?, num(5)?) },
+            Some("ball") => Fx::Ball { r: (int(2)?, int(3)?), p: (num(4)?, num(5)?), col: col(6)? },
             Some("slash") => Fx::Slash { f: int(2)?, a: (num(3)?, num(4)?), b: (num(5)?, num(6)?), col: col(7)? },
             Some("flash") => Fx::Flash { f: int(2)? },
             Some("do") => {
@@ -477,6 +479,15 @@ pub fn apply(list: &[Fx], blades: &[Blade], rgb: &mut [u8], w: usize, ht: usize,
                 for i in 0..44u32 { let q = h(i + f as u32 * 61) * 6.283; let rr = (150.0 + h(i * 3 + f as u32) * 420.0) * g; im.line(c, (c.0 + q.cos() * rr, c.1 + q.sin() * rr), 5.0, 0.0, if q.cos() < 0.0 { BLUE } else { RED }, 0.7, 4.0); }
                 for (rad, late) in [(230.0f32, 0.0f32), (150.0, 0.35)] { let rr = rad * (0.4 + 0.6 * sm(late, late + 0.9, age)) + 6.0 * (t * 31.0).sin(); let ring = ell(c.0, c.1, rr, rr);
                     for i in 0..72 { im.line(ring[i], ring[(i + 1) % 72], 3.0, 3.0, [0.55, 0.75, 1.0], 0.35 * g, 5.0); } }
+            }
+            Fx::Ball { r, p, col } if live(r) => {
+                // energy orb growing in the caster's hand, pulsing, sparks orbiting
+                let c = world(*p); let age = (f - r.0) as f32 / fps;
+                let g = sm(0.0, 0.9, age) * (1.0 + 0.12 * (t * 17.0).sin());
+                im.line(c, c, 34.0 * g, 34.0 * g, *col, 0.85, 38.0);
+                im.line(c, c, 15.0 * g, 15.0 * g, [1.0, 1.0, 1.0], 0.95, 10.0);
+                for i in 0..10u32 { let q = t * 6.0 + i as f32 * 0.628; let rr = 62.0 * g;
+                    im.line((c.0 + q.cos() * rr, c.1 + q.sin() * rr * 0.8), (c.0 + (q + 0.5).cos() * rr, c.1 + (q + 0.5).sin() * rr * 0.8), 3.0, 0.0, *col, 0.8, 6.0); }
             }
             Fx::Slash { f: at, a, b, col } if f >= *at => {
                 let fade = 1.0 - sm(0.3, 0.9, (f - at) as f32 / fps);
@@ -1078,11 +1089,17 @@ fn read_model(name: &str) -> Result<std::sync::Arc<Model>, String> {
 
 // pose: lean, head, back arm, back elbow, front arm, front elbow, back leg, back knee, front leg, front knee
 // degrees away from the drawn stance, positive = toward where the character faces
-const DOLL: [(&str, [f32; 11]); 9] = [
+const DOLL: [(&str, [f32; 11]); 12] = [
     ("guard", [0.; 11]), ("charge", [6., 6., -18., 14., -14., 12., -8., 12., 8., 14., 18.]), ("thrust", [8., 0., 34., 10., 48., -22., -10., 4., 8., 16., 120.]),
     ("ready", [14., -6., -20., 20., -26., 26., -12., 14., 14., 24., -16.]), ("run", [17., -8., -30., 35., 14., 18., -22., 30., 24., 22., -8.]),
     ("cut", [12., 0., -40., 6., 62., -20., -14., 4., 18., 22., 150.]), ("down", [-3., 4., -6., 4., 10., -8., 0., 0., 0., 0., 14.]),
     ("hurt", [-18., -16., -45., 18., 40., 20., -4., 14., 10., 20., -35.]), ("kneel", [20., 14., 6., 20., 10., 20., -24., 52., 36., 60., -22.]),
+    // cast: both hands leave the waist, raised forward toward the opponent, palms open to the clash point
+    ("cast", [10., -4., 52., -38., 72., -48., -14., 16., 16., 26., 40.]),
+    // windup: anticipation, arms pulled back/down before cast or dash
+    ("windup", [-8., 6., -42., 30., -34., 36., -18., 24., 10., 30., -30.]),
+    // guardup: hands at chest height, elbows bent, real guard after the slash
+    ("guardup", [6., -2., 24., -34., 34., -44., -12., 18., 14., 24., 55.]),
 ];
 
 /// screen = m * model pixel. `deg` positive turns a hanging limb toward +x (counter-clockwise).
