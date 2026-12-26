@@ -503,13 +503,32 @@ pub fn apply(list: &[Fx], blades: &[Blade], rgb: &mut [u8], w: usize, ht: usize,
                 let i = keys.iter().rposition(|k| k.0 <= f).unwrap_or(0);
                 let (k0, k1) = (&keys[i], &keys[(i + 1).min(keys.len() - 1)]);
                 let u = if k1.0 > k0.0 { sm(k0.0 as f32, k1.0 as f32, f as f32) } else { 0.0 };
+                // natural motion: anticipation/overshoot on the arm, forearm+head lag
+                // behind the trunk (spring follow-through), continuous micro-sway so
+                // no frame is ever a held repeat of the last.
+                let ph = keys[0].2.0 * 17.0;
+                let vel = (u * 3.1416).sin(); // transition speed envelope
+                let u_arm = (u + vel * 0.07).clamp(0.0, 1.08);
+                let u_lag = (u - vel * 0.10).clamp(0.0, 1.0);
                 let mut j = [0.0f32; 11];
-                for n in 0..11 { j[n] = DOLL[k0.1].1[n] + (DOLL[k1.1].1[n] - DOLL[k0.1].1[n]) * u; }
+                for n in 0..11 {
+                    let uu = match n { 1 | 3 | 5 => u_lag, 2 | 4 | 10 => u_arm, _ => u };
+                    j[n] = DOLL[k0.1].1[n] + (DOLL[k1.1].1[n] - DOLL[k0.1].1[n]) * uu;
+                }
+                // hand travels on an arc: elbow folds mid-swing, opens at arrival
+                j[5] += vel * 22.0; j[3] += vel * 12.0;
+                // idle life: weight sway + breathing, never identical twice
+                j[0] += (t * 2.1 + ph).sin() * 1.4; j[1] += (t * 2.1 + ph - 0.6).sin() * 1.8;
+                j[2] += (t * 2.7 + ph).sin() * 2.0; j[4] += (t * 2.7 + ph + 3.14).sin() * 2.0;
                 let name = DOLL[if u < 0.5 { k0.1 } else { k1.1 }].0;
-                if name == "run" { let s = (t * 15.0).sin(); j[6] = -26.0 * s; j[8] = 26.0 * s; j[7] = 10.0 + 40.0 * (t * 15.0).cos().max(0.0); j[9] = 10.0 + 40.0 * (-(t * 15.0).cos()).max(0.0); }
+                if name == "run" { let s = (t * 15.0).sin(); j[6] = -26.0 * s; j[8] = 26.0 * s; j[7] = 10.0 + 40.0 * (t * 15.0).cos().max(0.0); j[9] = 10.0 + 40.0 * (-(t * 15.0).cos()).max(0.0); j[2] += 18.0 * s; j[4] -= 18.0 * s; }
                 let (mut eyes, mouth) = match name { "charge" | "thrust" | "ready" | "run" => ("eye_angry", "mouth_grit"), "cut" => ("eye_angry", "mouth_shout"), "hurt" | "kneel" => ("eye_closed", "mouth_grit"), _ => ("eye_open", "mouth_neutral") };
                 if f % 70 < 3 { eyes = "eye_closed"; }
-                let p = ((k0.2 .0 + (k1.2 .0 - k0.2 .0) * u) * w as f32 - dx, (k0.2 .1 + (k1.2 .1 - k0.2 .1) * u) * ht as f32 - dy);
+                // dash arc + gait bob: feet leave/land, body rises from the stride
+                let travel = (k1.2.0 - k0.2.0).abs();
+                let arc = if travel > 0.05 { vel * travel * ht as f32 * 0.10 } else { 0.0 };
+                let bob = if name == "run" { (t * 15.0).sin().abs() * ht as f32 * 0.012 } else { (t * 4.2 + ph).sin() * ht as f32 * 0.002 };
+                let p = ((k0.2 .0 + (k1.2 .0 - k0.2 .0) * u) * w as f32 - dx, (k0.2 .1 + (k1.2 .1 - k0.2 .1) * u) * ht as f32 - dy - arc - bob);
                 actor(&mut im.px, w, ht, model, *native, *face, p, scale * ht as f32, j, eyes, mouth, t);
             }
             Fx::Fighter { r, col, d, scale, long, keys } if live(r) => {
@@ -704,9 +723,18 @@ fn build_skin(dir: &std::path::Path, v: &serde_json::Value, w: f32, h: f32, body
         let radius = arm_radius(&img, own[own.len() - 1].1, own[own.len() - 1].2, h);
         for y in 0..img.h { for x in 0..img.w {
             let p = (x as f32 + img.off.0 as f32, y as f32 + img.off.1 as f32);
+            // SYSTEMIC single-copy rule: every pixel the arm layer owns is
+            // subtracted from the trunk, wherever it lies. Hands resting on
+            // hips sit inside the trunk core; exempting the core left the hand
+            // in the trunk (warped by torso/leg bones) AND on the arm layer,
+            // so almost every hand ghosted. No core exemption, any model.
             let near = own.iter().any(|b| seg_dist(p, b.1, b.2) < radius);
-            let inside = (p.0 - hips.0).abs() < core && p.1 > neck.1 && p.1 < hips.1 + h * 0.04;
-            if near && !inside && p.1 > top - h * 0.012 {
+            // fingers splay off the forearm axis: own a disc at the real wrist
+            let fb = own[own.len() - 1];
+            let wrist = (fb.1.0 + (fb.2.0 - fb.1.0) * 0.67, fb.1.1 + (fb.2.1 - fb.1.1) * 0.67);
+            let near_hand = ((p.0 - wrist.0).powi(2) + (p.1 - wrist.1).powi(2)).sqrt() < h * 0.062;
+            let _ = core;
+            if (near || near_hand) && p.1 > top - h * 0.012 {
                 arm.px[y * img.w + x] = img.px[y * img.w + x];
                 // a round cap stays on the trunk so the shoulder never opens when the arm lifts
                 let cap = own.iter().any(|b| b.0 == side && ((p.0 - b.1 .0).powi(2) + (p.1 - b.1 .1).powi(2)).sqrt() < h * 0.048);
@@ -1024,7 +1052,7 @@ fn read_model(name: &str) -> Result<std::sync::Arc<Model>, String> {
                 if parts[ti].img.px[y * tw + x][3] > 230 { last = x; continue; }
                 let (cx, cy) = (x + off.0, y + off.1);
                 let covered = arms.iter().any(|&i| { let a = &parts[i].img; cx >= a.off.0 && cy >= a.off.1 && cx < a.off.0 + a.w && cy < a.off.1 + a.h && a.px[(cy - a.off.1) * a.w + cx - a.off.0][3] > 76 });
-                if covered { let c = parts[ti].img.px[y * tw + last.saturating_sub(2).max(solid[0])]; parts[ti].img.px[y * tw + x] = c; }
+                if covered { let c = parts[ti].img.px[y * tw + last.saturating_sub(2).max(solid[0])]; parts[ti].img.px[y * tw + x] = [(c[0] as u16 * 2 / 5) as u8, (c[1] as u16 * 2 / 5) as u8, (c[2] as u16 * 2 / 5) as u8, c[3]]; }
             }
         }
     }
