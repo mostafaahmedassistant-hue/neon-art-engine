@@ -677,13 +677,13 @@ fn build_skin(dir: &std::path::Path, v: &serde_json::Value, w: f32, h: f32, body
     if limbs {
         for (i, side) in ["left", "right"].iter().enumerate() {
             if let (Some(s), Some(e), Some(wr)) = (piv(&format!("upper_arm_{side}")), piv(&format!("forearm_{side}")), piv(&format!("hand_{side}"))) {
-                bones.push((2 + i, s, e, h * 0.022));
-                bones.push((4 + i, e, (wr.0 + (wr.0 - e.0) * 0.5, wr.1 + (wr.1 - e.1) * 0.5), h * 0.022));
+                bones.push((2 + i, s, e, h * 0.034));
+                bones.push((4 + i, e, (wr.0 + (wr.0 - e.0) * 0.5, wr.1 + (wr.1 - e.1) * 0.5), h * 0.034));
             }
             if body != "robe" {
                 if let (Some(hp), Some(k), Some(a)) = (piv(&format!("thigh_{side}")), piv(&format!("shin_{side}")), piv(&format!("foot_{side}"))) {
-                    bones.push((6 + i, hp, k, h * 0.032));
-                    bones.push((8 + i, k, (a.0, a.1 + h * 0.05), h * 0.030));
+                    bones.push((6 + i, hp, k, h * 0.042));
+                    bones.push((8 + i, k, (a.0, a.1 + h * 0.05), h * 0.040));
                 }
             }
         }
@@ -691,6 +691,7 @@ fn build_skin(dir: &std::path::Path, v: &serde_json::Value, w: f32, h: f32, body
     // cut each arm out of the picture: pixels near its bones and outside the middle of the trunk
     let core = shoulders * 0.34;
     let mut trunk = Spr { px: img.px.clone(), w: img.w, h: img.h, off: img.off, bbox: img.bbox };
+    let mut erased = vec![false; img.px.len()];
     let mut arms = Vec::new();
     // "arms": "joined" — the drawing's arms lie against the body, so cutting them out would tear it;
     // they stay one piece with the trunk and only sway.
@@ -708,11 +709,36 @@ fn build_skin(dir: &std::path::Path, v: &serde_json::Value, w: f32, h: f32, body
             if near && !inside && p.1 > top - h * 0.012 {
                 arm.px[y * img.w + x] = img.px[y * img.w + x];
                 // a round cap stays on the trunk so the shoulder never opens when the arm lifts
-                let cap = own.iter().any(|b| b.0 == side && ((p.0 - b.1 .0).powi(2) + (p.1 - b.1 .1).powi(2)).sqrt() < h * 0.032);
-                if !cap { trunk.px[y * img.w + x] = [0; 4]; }
+                let cap = own.iter().any(|b| b.0 == side && ((p.0 - b.1 .0).powi(2) + (p.1 - b.1 .1).powi(2)).sqrt() < h * 0.048);
+                if !cap { if trunk.px[y * img.w + x][3] > 4 { erased[y * img.w + x] = true; } trunk.px[y * img.w + x] = [0; 4]; }
             }
         } }
         arms.push((arm, own));
+    }
+    // Fill the hole each cut-out arm leaves in the trunk with the nearest surviving
+    // trunk colour, so lifting an arm never opens a transparent wedge in the body.
+    // (Breadth-first from every surviving pixel into the erased set.)
+    {
+        use std::collections::VecDeque;
+        let (tw, th) = (trunk.w, trunk.h);
+        let mut q: VecDeque<usize> = VecDeque::new();
+        let mut seen = vec![false; tw * th];
+        for i in 0..tw * th { if erased[i] { seen[i] = true; } else if trunk.px[i][3] > 4 { q.push_back(i); seen[i] = true; } }
+        // seed only from surviving pixels that touch an erased one, to keep the queue small
+        let mut frontier: VecDeque<usize> = VecDeque::new();
+        while let Some(i) = q.pop_front() {
+            let (x, y) = (i % tw, i / tw);
+            let touches = (x > 0 && erased[i - 1]) || (x + 1 < tw && erased[i + 1]) || (y > 0 && erased[i - tw]) || (y + 1 < th && erased[i + tw]);
+            if touches { frontier.push_back(i); }
+        }
+        let mut filled = vec![false; tw * th];
+        while let Some(i) = frontier.pop_front() {
+            let (x, y) = (i % tw, i / tw);
+            for j in [x.checked_sub(1).map(|_| i - 1), if x + 1 < tw { Some(i + 1) } else { None },
+                      y.checked_sub(1).map(|_| i - tw), if y + 1 < th { Some(i + tw) } else { None }].into_iter().flatten() {
+                if erased[j] && !filled[j] { trunk.px[j] = trunk.px[i]; filled[j] = true; frontier.push_back(j); }
+            }
+        }
     }
     let rest: Vec<Bone> = bones.iter().filter(|b| joined || !(2..6).contains(&b.0)).cloned().collect();
     let mut layers = vec![mesh(trunk, &rest)];
@@ -731,7 +757,7 @@ fn arm_radius(img: &Spr, a: (f32, f32), c: (f32, f32), h: f32) -> f32 {
     let reach = |sign: f32| (0..(h * 0.1) as usize).take_while(|&d| solid(sign * d as f32)).count() as f32;
     let (up, down) = (reach(1.0), reach(-1.0));
     // the joint may sit off the middle of the arm, so cover the farther edge
-    if (up + down) / 2.0 < h * 0.045 { (up.max(down) + 3.0).clamp(h * 0.022, h * 0.055) } else { h * 0.030 }
+    if (up + down) / 2.0 < h * 0.045 { (up.max(down) + 3.0).clamp(h * 0.022, h * 0.042) } else { h * 0.034 }
 }
 
 fn mesh(img: Spr, bones: &[Bone]) -> Layer {
@@ -746,8 +772,12 @@ fn mesh(img: Spr, bones: &[Bone]) -> Layer {
             let (dx, dy) = (c.0 - a.0, c.1 - a.1);
             let u = (((p.0 - a.0) * dx + (p.1 - a.1) * dy) / (dx * dx + dy * dy).max(1.0)).clamp(0.0, 1.0);
             let d = ((p.0 - a.0 - dx * u).powi(2) + (p.1 - a.1 - dy * u).powi(2)).sqrt() / r;
-            wt[b] += 1.0 / (d.powi(6) + 0.02);
+            wt[b] += 1.0 / (d.powi(4) + 0.02);
         }
+        // Anchor: cloth far from every limb bone (cape, coat tails) stays with the
+        // body instead of being normalised onto the nearest leg/arm and swinging
+        // away as a detached slab. Bone 0 is the torso/body matrix in every layer.
+        wt[0] += 0.35;
         let sum: f32 = wt.iter().sum();
         for x in wt.iter_mut() { *x /= sum.max(1e-9); }
         pts.push(p); weight.push(wt);
@@ -1110,6 +1140,11 @@ fn actor_with(px: &mut [[f32; 3]], w: usize, ht: usize, md: &Model, motion: [f32
         for m in bones.iter_mut() { *m = Mat::translate(0.0, drop).mul(*m); }
         let head = bones[1];
         draw_skin(px, w, ht, sk, &bones);
+        if let Some(wp) = md.parts.iter().find(|p| p.name == "weapon") {
+            let wm = about(front.1, find("hand_right"), -d(j[10]));
+            let wm = Mat::translate(0.0, drop).mul(wm);
+            blit(px, w, ht, &wp.img, wm);
+        }
         for f in [eyes, mouth] { if let Some(s) = md.faces.get(f) { blit(px, w, ht, s, head); } }
         return;
     }
