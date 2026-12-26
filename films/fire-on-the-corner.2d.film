@@ -1,0 +1,181 @@
+# THE FIRE ON THE CORNER - the 2D style's step 6: one complete short film.
+#
+# 54.0 s at 24 fps, 1296 frames, 12 shots, a new shot every 4.5 s.
+#
+# Kai is the lead (hoodie rig). The partner is the coat rig, sara: grey coat, blue scarf, long dark
+# hair. Every caption matches whoever is on screen; nothing captions Kai as "she".
+#
+# Grammar used, all of it already in the trunk: scene / style / size / fps, shot, bg, char
+# (pose, expr, at, scale, wide), expr, blink, says, closeup, cam zoom, light, vfx sprite ... prop
+# barrel, vfx vignette. No walk lines and no depth lines, so nothing here depends on the walk-travel
+# work: the crossing in shot 4 is carried by the cut, not by a travelling figure.
+#
+# FRAME NUMBERS. `expr` and `blink` are absolute film frames (the way case-closed.2d.film writes
+# them: shot 3 carries `expr 280`, not `expr 64`). `says ... from <n>` is shot-relative, which is
+# how the MVP's audio lined up.
+#
+# AUDIO. The narration is muxed at encode, the way the MVP did it, so the narration shots carry no
+# voice line and nobody's mouth moves under a line they are not saying. The five on-camera lines
+# carry `says` with a shot-relative `from`, so the right mouth moves at the right frame.
+#
+# FIRE. `vfx sprite fire <f0> <f1> ...` is written with the shot's own range in film frames, the way
+# films/fire-demo.2d.film wrote it. If the range is read as shot-relative, subtract the shot's start
+# from both numbers.
+scene 2d
+style 2d
+size 1080 1920
+fps 24
+
+# 1  0.0-4.5  THE HOOK. A fire in a barrel on an empty street in daylight, a man standing at it
+# with his hands out toward it, facing the road. It has to read with the sound off and no caption:
+# a fire at midday, and a man who is not warming himself for an ordinary reason. The camera pulls
+# back as the second sentence lands, so the empty street arrives on "same corner".
+shot 0 108 dutch-push-in 24 35 0.0 11.00 1.2 "Forty days."
+    bg station_day
+    # the fire is the subject of this shot, so it is the nearest thing in the frame and he stands
+    # beside it: barrel cropped by the bottom edge, flame top at about his waist, figure at two
+    # thirds of the frame height
+    char kai pose stand expr serious at 0.62 0.9155 scale 0.66
+    vfx sprite fire 0 108 0.30 0.90 2.05 glow 0.62 prop barrel
+    cam zoom 1.12 1.02 ease in_out
+    light left warm 0.30
+    light right cool 0.12
+    vfx vignette amount 0.70
+    blink 34
+    expr 76 sad
+
+# 2  4.5-9.0  The station across the road, seen from the street. She is already on the steps and
+# the caption says only what is in the frame: the engine's door is drawn, not animated, so nothing
+# here claims a door opening on camera.
+shot 108 216 dutch-push-in 24 35 0.0 11.00 1.2 "Someone on the steps."
+    bg station_day
+    char sara pose stand expr neutral at 0.56 0.9155 scale 0.92
+    cam zoom 1.00 1.08 ease in_out
+    light left cool 0.16
+    vfx vignette amount 0.60
+    blink 148
+
+# 3  9.0-13.5  Her, alone, at the top of the steps with the file under her arm, looking across at
+# him. The push-in is the forty mornings behind her; the expression change is her deciding to come
+# down. The caption is the past tense of what she is not doing this morning.
+shot 216 324 dutch-push-in 24 35 0.0 11.00 1.2 "Forty days, she walked past."
+    bg station_day
+    char sara pose stand expr serious at 0.50 0.9155 scale 1.0
+    cam zoom 1.50 1.58 ease in_out
+    light left cool 0.18
+    light right warm 0.06
+    vfx vignette amount 0.62
+    blink 240
+    expr 276 determined
+
+# 4  13.5-18.0  She is across and stopped on the far side of the fire. The fire is in the near
+# foreground, so the barrel stays in frame while she stands behind it.
+shot 324 432 dutch-push-in 24 35 0.0 11.00 1.2 "Today she stops."
+    bg station_day
+    char sara pose stand expr determined at 0.60 0.9155 scale 1.0
+    vfx sprite fire 324 432 0.26 0.90 1.45 glow 0.55 prop barrel
+    cam zoom 1.05 1.12 ease in_out
+    light left warm 0.26
+    light right cool 0.10
+    vfx vignette amount 0.66
+    blink 364
+
+# 5  18.0-22.5  On her, the firelight on the left of her face. Her question. The wav starts 8
+# frames in so she has a beat of air before she speaks.
+shot 432 540 dutch-push-in 24 35 0.0 11.00 1.2 "Why are you still here?"
+    bg station_day
+    char sara pose stand expr serious at 0.52 0.9155 scale 1.0
+    says assets2d/vo/opl-05-sara.wav from 8
+    vfx sprite fire 432 540 0.22 0.92 1.35 glow 0.45 prop barrel
+    cam zoom 1.45 1.55 ease in_out
+    light left warm 0.30
+    light right cool 0.10
+    vfx vignette amount 0.66
+    blink 462
+    expr 472 sad
+
+# 6  22.5-27.0  On him, the same firelight. His answer, and he does not look at her for the second
+# half of it: the gaze goes down as he says what he actually did.
+shot 540 648 dutch-push-in 24 35 0.0 11.00 1.2 "I was the one who stopped."
+    bg station_day
+    char kai pose stand expr sad at 0.50 0.9155 scale 1.0
+    says assets2d/vo/opl-06-kai.wav from 6
+    vfx sprite fire 540 648 0.20 0.92 1.30 glow 0.45 prop barrel
+    cam zoom 1.30 1.40 ease in_out
+    light left warm 0.34
+    light right cool 0.08
+    vfx vignette amount 0.72
+    blink 570
+    expr 624 neutral
+
+# 7  27.0-31.5  That night, her room. The window, the desk, the closed file under the lamp. Both
+# standing: the desk side for her, the window side for him, which is where the room puts a figure
+# that is not sitting at the desk. `wide` rides on the char line and is read only in a wide frame.
+shot 648 756 dutch-push-in 24 35 0.0 11.00 1.2 "That night, the file."
+    bg room_window
+    char sara pose stand expr serious at 0.68 0.9155 scale 1.0 wide 0.68 0.93
+    char kai pose stand expr neutral at 0.34 0.9155 scale 1.0 wide 0.34 0.93
+    cam zoom 1.02 1.08 ease in_out
+    light right warm 0.26
+    light left cool 0.14
+    vfx vignette amount 0.85
+    blink 678
+    blink 718
+
+# 8  31.5-36.0  On her and the file: the closed folder, her palm flat on it. This is the shot that
+# has to carry "a name" without a page being turned, because the room's folder is closed.
+shot 756 864 dutch-push-in 24 35 0.0 11.00 1.2 "A name. Not mine."
+    bg room_window
+    char sara pose stand expr serious at 0.66 0.9155 scale 1.0 wide 0.66 0.93
+    cam zoom 1.35 1.42 ease in_out
+    light right warm 0.30
+    vfx vignette amount 0.85
+    blink 796
+
+# 9  36.0-40.5  On her, close. She gives him the thing she came for.
+shot 864 972 dutch-push-in 24 35 0.0 11.00 1.2 "Come and identify it."
+    bg room_window
+    char sara pose stand expr serious at 0.60 0.9155 scale 1.0 wide 0.60 0.93
+    says assets2d/vo/opl-09-sara.wav from 6
+    cam zoom 1.50 1.60 ease in_out
+    light right warm 0.28
+    light left cool 0.12
+    vfx vignette amount 0.88
+    blink 890
+    expr 898 sad
+
+# 10  40.5-45.0  The extreme close-up, on his eye. This is the film's turn: he never looked at the
+# car. `closeup` sets the framing and declares the crop, so the face may leave the frame here.
+shot 972 1080 dutch-push-in 24 35 0.0 11.00 1.2 "I looked at him."
+    bg room_window
+    char kai pose stand expr sad at 0.34 0.9155 scale 1.0 wide 0.34 0.93
+    closeup kai eye
+    says assets2d/vo/opl-10-kai.wav from 4
+    light right warm 0.22
+    light left cool 0.18
+    vfx vignette amount 0.90
+    blink 992
+    expr 1022 neutral
+
+# 11  45.0-49.5  On her. The question the whole film has been waiting for.
+shot 1080 1188 dutch-push-in 24 35 0.0 11.00 1.2 "What did you see?"
+    bg room_window
+    char sara pose stand expr sad at 0.60 0.9155 scale 1.0 wide 0.60 0.93
+    says assets2d/vo/opl-11-sara.wav from 6
+    cam zoom 1.52 1.62 ease in_out
+    light right warm 0.26
+    light left cool 0.12
+    vfx vignette amount 0.88
+    blink 1110
+
+# 12  49.5-54.0  Back to the corner, the next morning, the same fire. The answer is the fire: this
+# is the shot that explains the first one. The camera pulls back instead of in, and holds.
+shot 1188 1296 dutch-push-in 24 35 0.0 11.00 1.2 "He said he was cold."
+    bg station_day
+    char kai pose stand expr sad at 0.42 0.9155 scale 1.0
+    vfx sprite fire 1188 1296 0.30 0.86 1.25 glow 0.62 prop barrel
+    cam zoom 1.10 1.00 ease in_out
+    light left warm 0.34
+    light right cool 0.10
+    vfx vignette amount 0.75
+    blink 1228

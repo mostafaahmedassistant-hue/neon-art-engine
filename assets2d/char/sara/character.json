@@ -1,0 +1,98 @@
+{
+  "name": "sara",
+  "art": "procedural",
+  "note": "No PNGs. Every part is a vector path the engine draws, so the character is identical at any zoom and carries no licence. This file is the rig: proportions, anchors and palette. The 2d gate checks every drawn part against the anchors here.",
+  "height_heads": 7.2,
+  "line_px_per_head": 1.15,
+  "anchors": {
+    "crown": [
+      0.0,
+      0.0
+    ],
+    "brow": [
+      0.0,
+      0.535
+    ],
+    "eyes": [
+      0.0,
+      0.605
+    ],
+    "nose": [
+      0.0,
+      0.76
+    ],
+    "mouth": [
+      0.0,
+      0.85
+    ],
+    "chin": [
+      0.0,
+      1.0
+    ],
+    "neck": [
+      0.0,
+      1.23
+    ],
+    "shoulder": [
+      0.0,
+      1.47
+    ],
+    "chest": [
+      0.0,
+      2.15
+    ],
+    "waist": [
+      0.0,
+      3.0
+    ],
+    "hip": [
+      0.0,
+      3.76
+    ],
+    "knee": [
+      0.0,
+      5.42
+    ],
+    "ankle": [
+      0.0,
+      6.96
+    ],
+    "foot": [
+      0.0,
+      7.2
+    ]
+  },
+  "widths": {
+    "head": 0.76,
+    "face": 0.7,
+    "eye": 0.196,
+    "eye_gap": 0.14,
+    "shoulder": 1.72,
+    "waist": 1.13,
+    "hip": 1.34,
+    "neck": 0.25
+  },
+  "palette": {
+    "line": "#2b2436",
+    "line_soft": "#4a3f52",
+    "skin": "#f2d2ba",
+    "skin_shade": "#dcae99",
+    "skin_deep": "#c08e7c",
+    "blush": "#e58f86",
+    "hair": "#2b2a3c",
+    "hair_shade": "#1a1a28",
+    "hair_light": "#4d4a6b",
+    "coat": "#28414e",
+    "coat_shade": "#1a2b35",
+    "coat_light": "#3d5f70",
+    "shirt": "#d9d4c8",
+    "shirt_shade": "#b3aea2",
+    "scarf": "#8c3b45",
+    "scarf_shade": "#6a2731",
+    "eye_white": "#f7f2ef",
+    "iris": "#3f6f8c",
+    "iris_deep": "#1d3a52",
+    "pupil": "#101a24",
+    "lip": "#b4635f"
+  }
+}

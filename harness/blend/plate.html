@@ -1,0 +1,22 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c" width="540" height="540"></canvas><script>
+const g = document.getElementById('c').getContext('2d');
+// no opaque ground: the canvas starts TRANSPARENT, so the 50% blue backdrop stays translucent and
+// the source really does meet a destination with alpha 0.5. Over an opaque ground both domains agree.
+// four cells: a 50%-alpha blue backdrop, then a 50%-alpha red source in each blend mode.
+// A translucent backdrop is the only case that separates blending against the premultiplied
+// destination from blending against the unpremultiplied one.
+const cell = (cx, cy, mode) => {
+  g.save(); g.beginPath(); g.rect(cx, cy, 270, 270); g.clip();
+  g.globalAlpha = 0.5; g.fillStyle = 'rgb(20,60,200)';
+  g.fillRect(cx, cy, 270, 270);
+  g.globalCompositeOperation = mode;
+  g.fillStyle = 'rgb(220,40,30)';
+  g.fillRect(cx + 40, cy + 40, 190, 190);
+  g.restore();
+};
+cell(0, 0, 'multiply');
+cell(270, 0, 'screen');
+cell(0, 270, 'overlay');
+cell(270, 270, 'lighter');
+</script></body></html>

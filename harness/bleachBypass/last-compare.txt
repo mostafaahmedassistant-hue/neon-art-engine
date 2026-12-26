@@ -1,0 +1,3 @@
+MEAN 0.4310  EDGE 38.745  FLAT 0.154  (edge px 0.7%) vs harness/bleachBypass/engine-reference.png
+composition: the style-proof plate (harness/flatVector/plate.ts), style id bleachBypass, 720x1280
+note: MEAN is dominated by FLAT, which is the medium noise floor, not by accuracy. Compare styles by FLAT for the medium and by EDGE for the rasteriser.

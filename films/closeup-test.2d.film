@@ -1,0 +1,12 @@
+# Spec item 2: the close-up. One shot, the camera pushed onto the eyes, slight shake.
+scene 2d
+style 2d
+size 1080 1920
+fps 24
+
+shot 0 72 dutch-push-in 24 35 0.0 11.00 1.2 "The police closed the case."
+    bg police_night
+    char sara pose stand expr worried at 0.40 0.9155 scale 1.0
+    closeup sara 2.6
+    blink 20 4
+    blink 50 4

@@ -1,0 +1,16 @@
+scene 2d
+size 1920 1080
+fps 24
+
+shot 0 144 dutch-push-in 24 35 0.0 11.00 1.2 ""
+    bg issen_arena
+    issen aura 0 80 0.24 0.55 blue
+    issen aura 0 80 0.76 0.55 red
+    issen actor 0 144 blue-duelist right 0.62 0:guard@0.24,0.88 24:charge@0.24,0.88 44:thrust@0.25,0.88 80:ready@0.24,0.88 88:run@0.34,0.88 100:run@0.66,0.88 105:cut@0.82,0.88 130:cut@0.82,0.88 144:down@0.82,0.88
+    issen actor 0 144 red-duelist left 0.62 0:guard@0.76,0.88 24:charge@0.76,0.88 44:thrust@0.75,0.88 80:guard@0.76,0.88 100:charge@0.72,0.88 108:hurt@0.66,0.88 132:kneel@0.62,0.88
+    issen beam 44 80 0.33 0.55 0.50 0.55 blue
+    issen beam 44 80 0.67 0.55 0.50 0.55 red
+    issen clash 54 80 0.50 0.55
+    issen shake 54 80 24
+    issen slash 103 0.0 0.74 1.0 0.36 blue
+    issen shake 103 118 34

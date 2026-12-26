@@ -1,0 +1,13 @@
+# Spec item 2 on the sheet character: the close-up, camera pushed onto the eyes, slight shake,
+# 2.6 so the crown keeps its headroom.
+scene 2d
+style 2d
+size 1080 1920
+fps 24
+
+shot 0 72 dutch-push-in 24 35 0.0 11.00 1.2 "The sheet's character, in the engine."
+    bg station_day
+    char kai pose stand expr serious at 0.44 0.9155 scale 1.0
+    closeup kai 2.6
+    blink 20 4
+    blink 50 4

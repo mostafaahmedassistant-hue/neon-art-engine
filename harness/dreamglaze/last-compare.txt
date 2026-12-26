@@ -1,0 +1,10 @@
+kit reference: engine-reference.png  720x1280
+plate        : /tmp/v9out/dreamglaze.png  720x1280
+taken        : 2026-12-24T10:49:06
+reference    : rendered from the engine's own 0.18.0 TypeScript (art-engine-anidoodle-0.18.0-sfx-bed-source-2026-12-21.zip), plate.ts in this folder
+tree         : cute3d-render at /downloads/v9/art-engine-kits-2026-12-24-v9
+
+mean 0.932  max 8  >2/255 19.86%  (720x1280)
+block mean  b4 0.855 (max 7)   b8 0.826 (max 7)   - images averaged first, then differenced
+ink coverage  reference 99.3%  plate 99.5%   (a mean is only worth reading on a full frame)
+content box  reference (0, 0, 719, 1279)  plate (0, 0, 719, 1279)

@@ -1,0 +1,10 @@
+scene 2d
+style 2d
+size 1080 1920
+fps 24
+
+shot 0 48 hold 24 35 0.0 11.00 1.2
+    bg station_day
+    char kai pose stand expr serious at 0.44 0.9155 scale 1.0
+    blink 30
+    cam zoom 1.00 1.00 ease linear

@@ -1,0 +1,10 @@
+title: feelsCold board
+fps 30
+scene board
+shot 0 48 dutch-push-in 24 35 0.14 11.00:8.80 1.2 "TWO THERMOMETERS. | ONE NUMBER."
+shot 48 102 dolly-zoom 28 40 0.0 8.50:6.80 1.2 "METAL"
+shot 102 156 dolly-zoom 28 40 0.0 8.50:6.80 1.2 "AIR"
+shot 156 192 orbit-crane 24 32 0.0 6.50:5.20 1.3 "SAME NUMBER"
+shot 192 222 orbit-crane 24 32 0.0 6.50:5.20 1.3 "THE HAND"
+shot 222 270 tracking 35 50 0.0 8.50:6.80 1.2 "BOTH RATES"
+shot 270 375 crane-pull-back 32 24 0.0 8.80:11.00 1.2 "COLD IS A RATE, | NOT A NUMBER."

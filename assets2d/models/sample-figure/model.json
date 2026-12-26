@@ -1,0 +1,167 @@
+{
+ "name": "test-figure",
+ "format": "neon-model/1",
+ "canvas": {
+  "width": 484,
+  "height": 980
+ },
+ "body": "slim",
+ "motion": [
+  0.8,
+  0.8,
+  0.45,
+  0.5
+ ],
+ "parts": [
+  {
+   "name": "head",
+   "file": "",
+   "z": 0,
+   "empty": true,
+   "pivot": [
+    0.5,
+    0.19693877551020408
+   ]
+  },
+  {
+   "name": "torso",
+   "file": "",
+   "z": 0,
+   "empty": true,
+   "pivot": [
+    0.5,
+    0.35306122448979593
+   ]
+  },
+  {
+   "name": "hips",
+   "file": "",
+   "z": 0,
+   "empty": true,
+   "pivot": [
+    0.5,
+    0.5183673469387755
+   ]
+  },
+  {
+   "name": "upper_arm_left",
+   "file": "",
+   "z": 0,
+   "empty": true,
+   "pivot": [
+    0.3229132231404959,
+    0.2336734693877551
+   ]
+  },
+  {
+   "name": "forearm_left",
+   "file": "",
+   "z": 0,
+   "empty": true,
+   "pivot": [
+    0.23099173553719007,
+    0.37142857142857144
+   ]
+  },
+  {
+   "name": "hand_left",
+   "file": "",
+   "z": 0,
+   "empty": true,
+   "pivot": [
+    0.14834710743801652,
+    0.49081632653061225
+   ]
+  },
+  {
+   "name": "upper_arm_right",
+   "file": "",
+   "z": 0,
+   "empty": true,
+   "pivot": [
+    0.6791528925619834,
+    0.2336734693877551
+   ]
+  },
+  {
+   "name": "forearm_right",
+   "file": "",
+   "z": 0,
+   "empty": true,
+   "pivot": [
+    0.7731404958677686,
+    0.37142857142857144
+   ]
+  },
+  {
+   "name": "hand_right",
+   "file": "",
+   "z": 0,
+   "empty": true,
+   "pivot": [
+    0.8557851239669422,
+    0.49081632653061225
+   ]
+  },
+  {
+   "name": "thigh_left",
+   "file": "",
+   "z": 0,
+   "empty": true,
+   "pivot": [
+    0.4171487603305785,
+    0.536734693877551
+   ]
+  },
+  {
+   "name": "shin_left",
+   "file": "",
+   "z": 0,
+   "empty": true,
+   "pivot": [
+    0.4088636363636364,
+    0.7112244897959183
+   ]
+  },
+  {
+   "name": "foot_left",
+   "file": "",
+   "z": 0,
+   "empty": true,
+   "pivot": [
+    0.40057851239669423,
+    0.8948979591836734
+   ]
+  },
+  {
+   "name": "thigh_right",
+   "file": "",
+   "z": 0,
+   "empty": true,
+   "pivot": [
+    0.5828512396694214,
+    0.536734693877551
+   ]
+  },
+  {
+   "name": "shin_right",
+   "file": "",
+   "z": 0,
+   "empty": true,
+   "pivot": [
+    0.5911363636363637,
+    0.7112244897959183
+   ]
+  },
+  {
+   "name": "foot_right",
+   "file": "",
+   "z": 0,
+   "empty": true,
+   "pivot": [
+    0.5994214876033058,
+    0.8948979591836734
+   ]
+  }
+ ]
+}

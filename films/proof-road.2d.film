@@ -1,0 +1,34 @@
+# Proof for the drawn places and the drawn figure: the road at day, the station at day, a walk, and
+# the spec's step 2 - an extreme close-up on the eye, made the way this trunk makes one, by the shot's
+# own camera push rather than a separate asset.
+scene 2d
+style 2d
+size 1080 1920
+fps 24
+
+shot 0 72 dutch-push-in 24 35 0.0 11.00 1.2 "It was not an accident."
+    bg road_day
+    char sara pose stand expr determined at 0.42 0.9155 scale 0.92
+    blink 30
+    cam zoom 1.00 1.06 ease in_out
+    light left warm 0.16
+
+shot 72 144 dutch-push-in 24 35 0.0 11.00 1.2 "The police closed the case."
+    bg station_day
+    char sara pose stand expr worried at 0.42 0.9155 scale 0.92
+    blink 84
+    cam zoom 1.02 1.10 ease in_out
+    light right warm 0.12
+
+shot 144 216 dutch-push-in 24 35 0.0 11.00 1.2 "She walked away from it."
+    bg station_day
+    char sara pose walk expr determined at 0.30 0.9155 scale 0.92 depth 0.02..0.22
+    blink 170
+    cam zoom 1.00 1.04 ease in_out
+    light right warm 0.12
+
+shot 216 288 dutch-push-in 24 35 0.0 11.00 1.2 "His eyes kept looking at my things."
+    bg station_day
+    char sara pose stand expr sad at 0.40 0.9155 scale 0.92
+    cam zoom 2.60 3.10 ease in_out
+    light left warm 0.10

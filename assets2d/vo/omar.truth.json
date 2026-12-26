@@ -1,0 +1,233 @@
+[
+ {
+  "frame": 0,
+  "phoneme": "dh",
+  "F1": 280,
+  "F2": 1300,
+  "voiced": true
+ },
+ {
+  "frame": 2,
+  "phoneme": "uh",
+  "F1": 500,
+  "F2": 1400,
+  "voiced": true
+ },
+ {
+  "frame": 3,
+  "phoneme": "uh",
+  "F1": 500,
+  "F2": 1400,
+  "voiced": true
+ },
+ {
+  "frame": 6,
+  "phoneme": "n",
+  "F1": 300,
+  "F2": 1600,
+  "voiced": true
+ },
+ {
+  "frame": 8,
+  "phoneme": "p",
+  "F1": 300,
+  "F2": 900,
+  "voiced": false
+ },
+ {
+  "frame": 11,
+  "phoneme": "aa",
+  "F1": 720,
+  "F2": 1200,
+  "voiced": true
+ },
+ {
+  "frame": 12,
+  "phoneme": "aa",
+  "F1": 720,
+  "F2": 1200,
+  "voiced": true
+ },
+ {
+  "frame": 16,
+  "phoneme": "r",
+  "F1": 420,
+  "F2": 1300,
+  "voiced": true
+ },
+ {
+  "frame": 17,
+  "phoneme": "r",
+  "F1": 420,
+  "F2": 1300,
+  "voiced": true
+ },
+ {
+  "frame": 19,
+  "phoneme": "t",
+  "F1": 300,
+  "F2": 1800,
+  "voiced": false
+ },
+ {
+  "frame": 21,
+  "phoneme": "n",
+  "F1": 300,
+  "F2": 1600,
+  "voiced": true
+ },
+ {
+  "frame": 22,
+  "phoneme": "n",
+  "F1": 300,
+  "F2": 1600,
+  "voiced": true
+ },
+ {
+  "frame": 24,
+  "phoneme": "er",
+  "F1": 500,
+  "F2": 1400,
+  "voiced": true
+ },
+ {
+  "frame": 25,
+  "phoneme": "er",
+  "F1": 500,
+  "F2": 1400,
+  "voiced": true
+ },
+ {
+  "frame": 28,
+  "phoneme": "s",
+  "F1": 320,
+  "F2": 1500,
+  "voiced": false
+ },
+ {
+  "frame": 29,
+  "phoneme": "s",
+  "F1": 320,
+  "F2": 1500,
+  "voiced": false
+ },
+ {
+  "frame": 33,
+  "phoneme": "t",
+  "F1": 300,
+  "F2": 1800,
+  "voiced": false
+ },
+ {
+  "frame": 35,
+  "phoneme": "aa",
+  "F1": 720,
+  "F2": 1200,
+  "voiced": true
+ },
+ {
+  "frame": 36,
+  "phoneme": "aa",
+  "F1": 720,
+  "F2": 1200,
+  "voiced": true
+ },
+ {
+  "frame": 37,
+  "phoneme": "aa",
+  "F1": 720,
+  "F2": 1200,
+  "voiced": true
+ },
+ {
+  "frame": 41,
+  "phoneme": "p",
+  "F1": 300,
+  "F2": 900,
+  "voiced": false
+ },
+ {
+  "frame": 43,
+  "phoneme": "t",
+  "F1": 300,
+  "F2": 1800,
+  "voiced": false
+ },
+ {
+  "frame": 45,
+  "phoneme": "k",
+  "F1": 300,
+  "F2": 1600,
+  "voiced": false
+ },
+ {
+  "frame": 46,
+  "phoneme": "k",
+  "F1": 300,
+  "F2": 1600,
+  "voiced": false
+ },
+ {
+  "frame": 48,
+  "phoneme": "oh",
+  "F1": 480,
+  "F2": 880,
+  "voiced": true
+ },
+ {
+  "frame": 49,
+  "phoneme": "oh",
+  "F1": 480,
+  "F2": 880,
+  "voiced": true
+ },
+ {
+  "frame": 53,
+  "phoneme": "l",
+  "F1": 360,
+  "F2": 1100,
+  "voiced": true
+ },
+ {
+  "frame": 54,
+  "phoneme": "l",
+  "F1": 360,
+  "F2": 1100,
+  "voiced": true
+ },
+ {
+  "frame": 56,
+  "phoneme": "ee",
+  "F1": 280,
+  "F2": 2250,
+  "voiced": true
+ },
+ {
+  "frame": 57,
+  "phoneme": "ee",
+  "F1": 280,
+  "F2": 2250,
+  "voiced": true
+ },
+ {
+  "frame": 58,
+  "phoneme": "ee",
+  "F1": 280,
+  "F2": 2250,
+  "voiced": true
+ },
+ {
+  "frame": 62,
+  "phoneme": "n",
+  "F1": 300,
+  "F2": 1600,
+  "voiced": true
+ },
+ {
+  "frame": 65,
+  "phoneme": "g",
+  "F1": 300,
+  "F2": 1500,
+  "voiced": false
+ }
+]

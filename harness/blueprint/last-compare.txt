@@ -1,0 +1,3 @@
+MEAN 0.5740  EDGE 7.298  FLAT 0.212  (edge px 5.1%) vs harness/blueprint/engine-reference.png
+composition: the style-proof plate (harness/flatVector/plate.ts), style id blueprint, 720x1280
+note: MEAN is dominated by FLAT, which is the medium noise floor, not by accuracy. Compare styles by FLAT for the medium and by EDGE for the rasteriser.

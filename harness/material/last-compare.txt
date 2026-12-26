@@ -1,0 +1,1 @@
+material: MEAN 1.101 of 255 (max 192, 2.42% over 4/255, 0.84% over 12/255) against engine-reference.png (1080x1920, art-engine 0.18.0, t=0.5, probe=false), measured by harness/material/compare.py

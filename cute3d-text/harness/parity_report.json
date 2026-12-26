@@ -1,0 +1,357 @@
+{
+ "scene": "proof-tools/scene.js beat 0 (real scene from the uploaded zip)",
+ "hook": [
+  "FOURTH KNOCK",
+  "SHE LIVED"
+ ],
+ "caption": "Tools proof: post + Kenney + KayKit",
+ "tag": "EverydayStory",
+ "t": 2.244,
+ "js": "headless Chrome 159, index.html CSS verbatim",
+ "face": {
+  "family": "Liberation Sans",
+  "source": "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf"
+ },
+ "frame": [
+  720,
+  1280
+ ],
+ "deterministic": true,
+ "sha256": "88a0f9019e70ca8d751b0a166accf4e0ba8cb8c336908dffc787decb7f7650f1",
+ "blocks": {
+  "frame": {
+   "ink_dom_px": 140096,
+   "ink_rust_px": 139944,
+   "mask_iou": 0.9848,
+   "pct_ink_differing_over_32": 3.56,
+   "centroid_offset_px": {
+    "dy": 7.93,
+    "dx": 0.07
+   },
+   "mean_rgb_error_where_both_inked": 6.94
+  },
+  "hook": {
+   "ink_dom_px": 74661,
+   "ink_rust_px": 74962,
+   "mask_iou": 0.9836,
+   "pct_ink_differing_over_32": 6.19,
+   "centroid_offset_px": {
+    "dy": 0.78,
+    "dx": 0.11
+   },
+   "mean_rgb_error_where_both_inked": 5.71
+  },
+  "hook.line1": {
+   "ink_dom_px": 39440,
+   "ink_rust_px": 39043,
+   "mask_iou": 0.9871,
+   "pct_ink_differing_over_32": 8.34,
+   "centroid_offset_px": {
+    "dy": 0.86,
+    "dx": 0.12
+   },
+   "mean_rgb_error_where_both_inked": 6.24
+  },
+  "hook.line2": {
+   "ink_dom_px": 35221,
+   "ink_rust_px": 35919,
+   "mask_iou": 0.9797,
+   "pct_ink_differing_over_32": 3.84,
+   "centroid_offset_px": {
+    "dy": 0.28,
+    "dx": 0.1
+   },
+   "mean_rgb_error_where_both_inked": 5.12
+  },
+  "caption": {
+   "ink_dom_px": 59286,
+   "ink_rust_px": 59250,
+   "mask_iou": 0.9993,
+   "pct_ink_differing_over_32": 0.0,
+   "centroid_offset_px": {
+    "dy": 0.07,
+    "dx": -0.02
+   },
+   "mean_rgb_error_where_both_inked": 8.72
+  },
+  "caption.text_only": {
+   "ink_dom_px": 25200,
+   "ink_rust_px": 25200,
+   "mask_iou": 1.0,
+   "pct_ink_differing_over_32": 0.0,
+   "centroid_offset_px": {
+    "dy": 0.05,
+    "dx": -0.04
+   },
+   "mean_rgb_error_where_both_inked": 15.96
+  },
+  "tag": {
+   "ink_dom_px": 3363,
+   "ink_rust_px": 3298,
+   "mask_iou": 0.9053,
+   "pct_ink_differing_over_32": 10.01,
+   "centroid_offset_px": {
+    "dy": 0.37,
+    "dx": 0.03
+   },
+   "mean_rgb_error_where_both_inked": 3.33
+  }
+ },
+ "js_vs_js_baseline": {
+  "frame": {
+   "ink_dom_px": 140096,
+   "ink_rust_px": 140096,
+   "mask_iou": 1.0,
+   "pct_ink_differing_over_32": 0.0,
+   "centroid_offset_px": {
+    "dy": 0.0,
+    "dx": 0.0
+   },
+   "mean_rgb_error_where_both_inked": 0.0
+  },
+  "hook": {
+   "ink_dom_px": 74661,
+   "ink_rust_px": 74661,
+   "mask_iou": 1.0,
+   "pct_ink_differing_over_32": 0.0,
+   "centroid_offset_px": {
+    "dy": 0.0,
+    "dx": 0.0
+   },
+   "mean_rgb_error_where_both_inked": 0.0
+  },
+  "hook.line1": {
+   "ink_dom_px": 39440,
+   "ink_rust_px": 39440,
+   "mask_iou": 1.0,
+   "pct_ink_differing_over_32": 0.0,
+   "centroid_offset_px": {
+    "dy": 0.0,
+    "dx": 0.0
+   },
+   "mean_rgb_error_where_both_inked": 0.0
+  },
+  "hook.line2": {
+   "ink_dom_px": 35221,
+   "ink_rust_px": 35221,
+   "mask_iou": 1.0,
+   "pct_ink_differing_over_32": 0.0,
+   "centroid_offset_px": {
+    "dy": 0.0,
+    "dx": 0.0
+   },
+   "mean_rgb_error_where_both_inked": 0.0
+  },
+  "caption": {
+   "ink_dom_px": 59286,
+   "ink_rust_px": 59286,
+   "mask_iou": 1.0,
+   "pct_ink_differing_over_32": 0.0,
+   "centroid_offset_px": {
+    "dy": 0.0,
+    "dx": 0.0
+   },
+   "mean_rgb_error_where_both_inked": 0.0
+  },
+  "caption.text_only": {
+   "ink_dom_px": 25200,
+   "ink_rust_px": 25200,
+   "mask_iou": 1.0,
+   "pct_ink_differing_over_32": 0.0,
+   "centroid_offset_px": {
+    "dy": 0.0,
+    "dx": 0.0
+   },
+   "mean_rgb_error_where_both_inked": 0.0
+  },
+  "tag": {
+   "ink_dom_px": 3363,
+   "ink_rust_px": 3363,
+   "mask_iou": 1.0,
+   "pct_ink_differing_over_32": 0.0,
+   "centroid_offset_px": {
+    "dy": 0.0,
+    "dx": 0.0
+   },
+   "mean_rgb_error_where_both_inked": 0.0
+  }
+ },
+ "line2_yellow_under_blue_stroke": {
+  "js": {
+   "stroke_blue_px": 6266,
+   "fill_yellow_px": 4932,
+   "blended_edge_px": 1196
+  },
+  "rust": {
+   "stroke_blue_px": 5769,
+   "fill_yellow_px": 5213,
+   "blended_edge_px": 1129
+  },
+  "fill_px_delta_pct": 5.7,
+  "stroke_px_delta_pct": -7.9
+ },
+ "rust_items": [
+  {
+   "name": "hook.line1",
+   "kind": "text",
+   "rect": [
+    55.0,
+    50.0,
+    667.0,
+    103.0
+   ],
+   "lines": [
+    {
+     "text": "FOURTH KNOCK",
+     "advance": 624.17,
+     "x": 47.92,
+     "baseline": 101.76
+    }
+   ]
+  },
+  {
+   "name": "hook.line2",
+   "kind": "text",
+   "rect": [
+    159.0,
+    121.0,
+    558.0,
+    175.0
+   ],
+   "lines": [
+    {
+     "text": "SHE LIVED",
+     "advance": 408.63,
+     "x": 155.68,
+     "baseline": 174.28
+    }
+   ]
+  },
+  {
+   "name": "caption.pill",
+   "kind": "pill",
+   "rect": [
+    18.0,
+    1159.25,
+    702.0,
+    1226.0
+   ],
+   "lines": []
+  },
+  {
+   "name": "caption",
+   "kind": "text",
+   "rect": [
+    93.0,
+    1180.0,
+    627.0,
+    1210.0
+   ],
+   "lines": [
+    {
+     "text": "Tools proof: post + Kenney + KayKit",
+     "advance": 533.37,
+     "x": 93.31,
+     "baseline": 1203.12
+    }
+   ]
+  },
+  {
+   "name": "tag",
+   "kind": "text",
+   "rect": [
+    544.0,
+    1247.0,
+    700.0,
+    1266.0
+   ],
+   "lines": [
+    {
+     "text": "EverydayStory",
+     "advance": 159.07,
+     "x": 542.93,
+     "baseline": 1261.5
+    }
+   ]
+  }
+ ],
+ "gate": {
+  "pass": true,
+  "rules": [
+   {
+    "rule": "clip",
+    "subject": "hook.line1",
+    "pass": true,
+    "severity": "error",
+    "detail": "ink [55,50,667,103] inside 720x1280"
+   },
+   {
+    "rule": "safe_zone",
+    "subject": "hook.line1",
+    "pass": false,
+    "severity": "warn",
+    "detail": "outside safe area by l0 t27 r33 b0 px"
+   },
+   {
+    "rule": "clip",
+    "subject": "hook.line2",
+    "pass": true,
+    "severity": "error",
+    "detail": "ink [159,121,558,175] inside 720x1280"
+   },
+   {
+    "rule": "safe_zone",
+    "subject": "hook.line2",
+    "pass": true,
+    "severity": "warn",
+    "detail": "margins l123 t44 r76 b900 px inside safe area"
+   },
+   {
+    "rule": "clip",
+    "subject": "caption.pill",
+    "pass": true,
+    "severity": "error",
+    "detail": "ink [18,1159,702,1226] inside 720x1280"
+   },
+   {
+    "rule": "safe_zone",
+    "subject": "caption.pill",
+    "pass": false,
+    "severity": "warn",
+    "detail": "outside safe area by l18 t0 r68 b151 px"
+   },
+   {
+    "rule": "clip",
+    "subject": "caption",
+    "pass": true,
+    "severity": "error",
+    "detail": "ink [93,1180,627,1210] inside 720x1280"
+   },
+   {
+    "rule": "safe_zone",
+    "subject": "caption",
+    "pass": false,
+    "severity": "warn",
+    "detail": "outside safe area by l0 t0 r0 b135 px"
+   },
+   {
+    "rule": "clip",
+    "subject": "tag",
+    "pass": true,
+    "severity": "error",
+    "detail": "ink [544,1247,700,1266] inside 720x1280"
+   },
+   {
+    "rule": "safe_zone",
+    "subject": "tag",
+    "pass": false,
+    "severity": "warn",
+    "detail": "outside safe area by l0 t0 r66 b191 px"
+   }
+  ]
+ },
+ "atlas": {
+  "rasterised": 59,
+  "reused": 79
+ }
+}

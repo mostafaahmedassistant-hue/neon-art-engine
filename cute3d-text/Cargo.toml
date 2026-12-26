@@ -1,0 +1,21 @@
+[package]
+name = "cute3d-text"
+version = "0.1.0"
+edition = "2021"
+description = "Text overlay module for the cute3d Rust port: hook, caption pill and tag rendered to pixels with no browser."
+
+[lib]
+name = "cute3d_text"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cute3d-text"
+path = "src/main.rs"
+
+[dependencies]
+fontdue = "0.9"
+rustybuzz = "0.20"
+png = "0.17"
+
+[profile.release]
+opt-level = 3

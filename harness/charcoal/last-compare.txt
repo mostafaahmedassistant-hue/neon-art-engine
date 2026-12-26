@@ -1,0 +1,10 @@
+kit reference: engine-reference.png  720x1280
+plate        : /tmp/v9out/charcoal.png  720x1280
+taken        : 2026-12-24T10:49:03
+reference    : rendered from the engine's own 0.18.0 TypeScript (art-engine-anidoodle-0.18.0-sfx-bed-source-2026-12-21.zip), plate.ts in this folder
+tree         : cute3d-render at /downloads/v9/art-engine-kits-2026-12-24-v9
+
+mean 0.259  max 176  >2/255 4.36%  (720x1280)
+block mean  b4 0.234 (max 71)   b8 0.208 (max 20)   - images averaged first, then differenced
+ink coverage  reference 95.3%  plate 95.3%   (a mean is only worth reading on a full frame)
+content box  reference (0, 0, 719, 1279)  plate (0, 0, 719, 1279)

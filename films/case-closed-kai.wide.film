@@ -1,0 +1,115 @@
+# 2D style - three shots: a medium, a close-up, a two-character dialogue.
+# The mouth is driven by the voice: `voice` is the shot's track, `says` is one character's own,
+# so two people in a shot speak on their own timelines.
+scene 2d
+style 2d
+size 1920 1080
+fps 24
+
+shot 0 120 dutch-push-in 24 35 0.0 11.00 1.2 "The police closed the case."
+    bg police_night
+    char kai pose stand expr worried at 0.42 0.9155 scale 1.0
+    expr 40 sad
+    expr 86 determined
+    blink 24
+    blink 64
+    blink 106
+    voice assets2d/vo/case-closed.wav at 12
+    cam zoom 1.00 1.14 ease in_out
+    vfx fog amount 0.55
+    # the lamp is the only warm thing in the street: its shaft is what ties the fog to the light
+    vfx shaft amount 0.85 at 877 254 lean -0.26 colour warm
+    light left cool 0.20
+    vfx vignette amount 0.80
+    light right warm 0.08
+
+shot 120 216 dutch-push-in 24 35 0.0 11.00 1.2 "Nobody would say why."
+    bg police_night
+    char kai pose stand expr cry at 0.42 0.9155 scale 1.0
+    blink 132
+    blink 170
+    voice assets2d/vo/case-closed.wav at 128
+    # a close-up is framed, not zoomed into: the zoom centre moves up the stage so the crown has air
+    # above it and the head fills the frame from the top sixth to the middle
+    cam zoom 3.60 3.87 ease in_out
+    cam focus 432 290
+    cam shake 0.006 at 196
+    light left cool 0.24
+    vfx vignette amount 0.80
+    light right warm 0.10
+
+# the conversation is two shots, not one two-shot: the cut lands where the speaker changes, and
+# each half is framed on the person talking
+shot 216 276 dutch-push-in 24 35 0.0 11.00 1.2 "Then his partner stopped calling."
+    bg police_night
+    char kai pose stand expr worried at 0.44 0.9155 scale 1.0 gaze 0.6
+    expr 264 determined
+    blink 240
+    says assets2d/vo/case-closed.wav from 4
+    cam zoom 1.44 1.54 ease in_out
+    # she keeps the left of the frame in her single, as she had in the two-shot
+    cam pan 0.055 0.055 ease in_out
+    light left cool 0.18
+    vfx vignette amount 0.80
+    light right warm 0.10
+
+shot 276 336 dutch-push-in 24 35 0.0 11.00 1.2 "Then his partner stopped calling."
+    bg police_night
+    # his single is framed to cut against hers: at 1.02 his face sat 77 px higher in the frame than
+    # hers (face top 209 against 286), so the two shots did not read as a pair. 0.970 puts his face
+    # top at 284 against her 286 - matched to 2 px - and leaves his head the same size as hers
+    char omar pose stand expr neutral at 0.46 0.9155 scale 0.970 gaze -0.6
+    expr 300 angry
+    blink 300
+    says assets2d/vo/omar.wav from 0
+    cam zoom 1.44 1.54 ease in_out
+    # and he keeps the right, so the two eyelines cross the cut
+    cam pan -0.055 -0.055 ease in_out
+    light left cool 0.18
+    vfx vignette amount 0.80
+    light right warm 0.10
+
+shot 336 456 dutch-push-in 24 35 0.0 11.00 1.2 "She walked away from the station."
+    bg police_night
+    # she walks away from the lens, so she sinks into the fog as she goes: depth ramps across the
+    # shot instead of holding one value for a figure that is moving through the air
+    char kai pose walk expr determined at 0.18 0.9155 scale 1.0 depth 0.06..0.34
+    walk 0.18 0.80
+    vfx fog amount 0.70
+    vfx shaft amount 0.95 at 877 254 lean -0.26 colour warm
+    blink 360
+    blink 410
+    voice assets2d/vo/case-closed.wav at 344
+    cam zoom 1.02 1.08 ease in_out
+    light left cool 0.20
+    vfx vignette amount 0.80
+    light right warm 0.08
+
+shot 456 576 dutch-push-in 24 35 0.0 11.00 1.2 "In her room, the file stayed shut."
+    bg room_window
+    # the vertical stands him at 0.66 of a 1080 frame; a 1920 frame puts the desk in that space, so
+    # the landscape staging stands him left of it and leaves the right side empty, as the room wants
+    char kai pose stand expr sad at 0.66 0.9155 wide 0.32 0.9155 scale 1.0
+    blink 470
+    blink 520
+    voice assets2d/vo/case-closed.wav at 464
+    # the caption band is fixed, so the shot gives way: a wide room framing puts her feet above
+    # the words instead of across them. measured on frame 575: shoe bottom y 1622, caption text
+    # top y 1675, band edge 1652 - the old zoom put her shoe bottom at 1803, inside the words
+    cam zoom 0.86 0.90 ease in_out
+    vfx shaft amount 0.95 at 330 520 lean 0.30 colour cool
+    light left cool 0.26
+    vfx vignette amount 0.55
+    light right warm 0.14
+
+shot 576 648 dutch-push-in 24 35 0.0 11.00 1.2 "Point at the door and say it."
+    bg police_night
+    char kai pose point expr determined at 0.42 0.9155 scale 1.0
+    blink 600
+    voice assets2d/vo/case-closed.wav at 584
+    cam zoom 1.10 1.20 ease in_out
+    vfx fog amount 0.45
+    vfx shaft amount 0.75 at 877 254 lean -0.26 colour warm
+    light left cool 0.20
+    vfx vignette amount 0.80
+    light right warm 0.08

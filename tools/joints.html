@@ -1,0 +1,20 @@
+<!doctype html><meta charset="utf-8"><title>Joint picker</title>
+<style>body{font:16px sans-serif;background:#222;color:#eee;margin:16px}canvas{max-height:85vh;border:1px solid #666;cursor:crosshair}button{margin-right:8px}</style>
+<p><input type="file" id="f" accept="image/*"> <button id="u">تراجع</button><button id="s" disabled>حفظ joints.json</button></p>
+<p id="m">اختار صورة الشخصية.</p><canvas id="c"></canvas>
+<script>
+const N=[["head","الرقبة"],["torso","نص الصدر"],["hips","الوسط"],
+["upper_arm_left","الكتف (شمال الصورة)"],["forearm_left","الكوع (شمال الصورة)"],["hand_left","المعصم (شمال الصورة)"],
+["upper_arm_right","الكتف (يمين الصورة)"],["forearm_right","الكوع (يمين الصورة)"],["hand_right","المعصم (يمين الصورة)"],
+["thigh_left","الفخذ من فوق (شمال)"],["shin_left","الركبة (شمال)"],["foot_left","الكاحل (شمال)"],
+["thigh_right","الفخذ من فوق (يمين)"],["shin_right","الركبة (يمين)"],["foot_right","الكاحل (يمين)"]];
+const c=document.getElementById("c"),g=c.getContext("2d"),m=document.getElementById("m"),s=document.getElementById("s");
+let img,P=[];
+function draw(){if(!img)return;g.clearRect(0,0,c.width,c.height);g.drawImage(img,0,0);g.fillStyle="#fe0";
+const r=Math.max(4,img.height/180);P.forEach(p=>{g.beginPath();g.arc(p[0]*c.width,p[1]*c.height,r,0,7);g.fill()});
+m.textContent=P.length<N.length?`دوس على: ${N[P.length][1]} (${P.length+1}/${N.length})`:"تمام، احفظ الملف.";s.disabled=P.length<N.length}
+document.getElementById("f").onchange=e=>{const i=new Image();i.onload=()=>{img=i;c.width=i.width;c.height=i.height;P=[];draw()};i.src=URL.createObjectURL(e.target.files[0])};
+c.onclick=e=>{if(!img||P.length>=N.length)return;const b=c.getBoundingClientRect();P.push([(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height]);draw()};
+document.getElementById("u").onclick=()=>{P.pop();draw()};
+s.onclick=()=>{const o={};N.forEach((n,i)=>o[n[0]]=P[i]);const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:"application/json"}));a.download="joints.json";a.click()};
+</script>

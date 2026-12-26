@@ -1,0 +1,17 @@
+title: feelsCold board with narration
+fps 30
+scene board
+shot 0 48 dutch-push-in 24 35 0.14 11.00:8.80 1.2 "TWO THERMOMETERS. | ONE NUMBER."
+  sound 2 /downloads/01_f002_thermometers-a81c1d39.wav 1.0
+shot 48 102 dolly-zoom 28 40 0.0 8.50:6.80 1.2 "METAL"
+  sound 50 /downloads/02_f050_metal-de06afb2.wav 1.0
+shot 102 156 dolly-zoom 28 40 0.0 8.50:6.80 1.2 "AIR"
+  sound 104 /downloads/03_f104_air-9a8c8e8a.wav 1.0
+shot 156 192 orbit-crane 24 32 0.0 6.50:5.20 1.3 "SAME NUMBER"
+  sound 158 /downloads/04_f158_same_number-02887e17.wav 1.0
+shot 192 222 orbit-crane 24 32 0.0 6.50:5.20 1.3 "THE HAND"
+  sound 194 /downloads/05_f194_the_hand-31d272e5.wav 1.0
+shot 222 270 tracking 35 50 0.0 8.50:6.80 1.2 "BOTH RATES"
+  sound 224 /downloads/06_f224_both_rates-f67a22d7.wav 1.0
+shot 270 375 crane-pull-back 32 24 0.0 8.80:11.00 1.2 "COLD IS A RATE, | NOT A NUMBER."
+  sound 272 /downloads/07_f272_cold_is_a_rate-373c74ba.wav 1.0

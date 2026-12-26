@@ -1,0 +1,18 @@
+scene 2d
+size 1920 1080
+fps 24
+
+shot 0 144 dutch-push-in 24 35 0.0 11.00 1.2 ""
+    bg issen_arena
+    char sara pose stand expr determined at 0.25 0.90 scale 1.05
+    char kai pose stand expr determined at 0.75 0.90 scale 1.05
+    issen move sara right blue 0:guard@0.25 24:charge@0.25 44:thrust@0.25 80:ready@0.25 88:run@0.32 100:run@0.60 105:cut@0.66 144:down@0.66
+    issen move kai left red 0:guard@0.75 24:charge@0.75 44:thrust@0.75 80:guard@0.75 100:charge@0.74 108:hurt@0.80 132:kneel@0.82
+    issen aura 0 80 0.25 0.62 blue
+    issen aura 0 80 0.75 0.62 red
+    issen beam 44 80 0.32 0.55 0.50 0.55 blue
+    issen beam 44 80 0.68 0.55 0.50 0.55 red
+    issen clash 54 80 0.50 0.55
+    issen shake 54 80 24
+    issen slash 103 0.0 0.76 1.0 0.36 blue
+    issen shake 103 118 34

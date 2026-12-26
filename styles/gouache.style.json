@@ -1,0 +1,64 @@
+{
+  "format": "cute3d-style/1",
+  "id": "gouache",
+  "n": 37,
+  "name": "GOUACHE",
+  "slug": "gouache",
+  "use": "a matte, opaque poster-paint look: warm plaster ground, flat blocks of colour, soft painted edges - for a story told in broad strokes, or a subject that should feel hand-mixed rather than printed",
+  "credit": "authored as a data file (styles/gouache.style.json), no TypeScript",
+  "bg": "#efe6d2",
+  "palette": [
+    ["ground", "#efe6d2"],
+    ["ink", "#241f19"],
+    ["cream", "#fdf9ef"],
+    ["rose", "#c8564a"],
+    ["teal", "#3f7d74"],
+    ["ochre", "#d99b3d"],
+    ["blue", "#3b5b8c"]
+  ],
+  "tonal": {
+    "stops": [
+      [0.0, "#241f19"],
+      [0.18, "#5a4a3a"],
+      [0.42, "#9c7a52"],
+      [0.62, "#c9a97a"],
+      [0.8, "#e8d6ae"],
+      [0.93, "#f7eeda"],
+      [1.0, "#fdf9ef"]
+    ],
+    "levels": 6,
+    "invert": false
+  },
+  "edges": {
+    "mode": "ink",
+    "width": 1.8,
+    "color": "#33291f",
+    "at": 0.28
+  },
+  "shade": {
+    "mode": "soft",
+    "light": "#fdf9ef",
+    "shadow": "#6b5b4a",
+    "softness": 10.0
+  },
+  "type": {
+    "family": "sans",
+    "weight": 700,
+    "track": 1.2,
+    "ink": "#241f19",
+    "plate": "#f7eeda",
+    "upper": true
+  },
+  "texture": {
+    "grain": 0.035,
+    "paper": 0.32,
+    "speckle": 0.0,
+    "dust": 0.0,
+    "vignette": 0.1,
+    "halftone": null,
+    "misprint": null,
+    "sheen": null
+  },
+  "overlay": "none",
+  "cost": "cheap"
+}

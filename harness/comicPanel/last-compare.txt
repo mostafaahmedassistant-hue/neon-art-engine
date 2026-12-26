@@ -1,0 +1,3 @@
+MEAN 0.5872  EDGE 2.045  FLAT 0.490  (edge px 6.3%) vs harness/comicPanel/engine-reference.png
+composition: the style-proof plate (harness/flatVector/plate.ts), style id comicPanel, 720x1280
+note: MEAN is dominated by FLAT, which is the medium noise floor, not by accuracy. Compare styles by FLAT for the medium and by EDGE for the rasteriser.

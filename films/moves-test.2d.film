@@ -1,0 +1,168 @@
+scene 2d
+size 1920 1080
+fps 24
+
+shot 0 48 dutch-push-in 24 35 0.0 11.00 1.2 ""
+    bg issen_arena
+    issen do 0 48 sheet05-06-average-man right 0.3 idle 0.045,0.82
+    issen do 0 48 sheet06-01-sumo right 0.3 idle 0.128,0.82
+    issen do 0 48 sheet05-10-toddler right 0.3 idle 0.211,0.82
+    issen do 0 48 sheet06-04-grandmother right 0.3 idle 0.294,0.82
+    issen do 0 48 sheet08-04-bride right 0.3 idle 0.377,0.82
+    issen do 0 48 sheet06-02-ballerina right 0.3 idle 0.460,0.82
+    issen do 0 48 sheet05-02-wheelchair right 0.3 idle 0.543,0.82
+    issen do 0 48 sheet09-04-twins right 0.3 idle 0.626,0.82
+    issen do 0 48 sheet09-09-walker-elder right 0.3 idle 0.709,0.82
+    issen do 0 48 sheet05-05-runner right 0.3 idle 0.792,0.82
+    issen do 0 48 sheet07-10-baby-crawling right 0.3 idle 0.875,0.82
+    issen do 0 48 blue-duelist right 0.3 idle 0.958,0.82
+
+shot 48 96 dutch-push-in 24 35 0.0 11.00 1.2 ""
+    bg issen_arena
+    issen do 48 96 sheet05-06-average-man right 0.3 walk 0.045,0.82
+    issen do 48 96 sheet06-01-sumo right 0.3 walk 0.128,0.82
+    issen do 48 96 sheet05-10-toddler right 0.3 walk 0.211,0.82
+    issen do 48 96 sheet06-04-grandmother right 0.3 walk 0.294,0.82
+    issen do 48 96 sheet08-04-bride right 0.3 walk 0.377,0.82
+    issen do 48 96 sheet06-02-ballerina right 0.3 walk 0.460,0.82
+    issen do 48 96 sheet05-02-wheelchair right 0.3 walk 0.543,0.82
+    issen do 48 96 sheet09-04-twins right 0.3 walk 0.626,0.82
+    issen do 48 96 sheet09-09-walker-elder right 0.3 walk 0.709,0.82
+    issen do 48 96 sheet05-05-runner right 0.3 walk 0.792,0.82
+    issen do 48 96 sheet07-10-baby-crawling right 0.3 walk 0.875,0.82
+    issen do 48 96 blue-duelist right 0.3 walk 0.958,0.82
+
+shot 96 144 dutch-push-in 24 35 0.0 11.00 1.2 ""
+    bg issen_arena
+    issen do 96 144 sheet05-06-average-man right 0.3 run 0.045,0.82
+    issen do 96 144 sheet06-01-sumo right 0.3 run 0.128,0.82
+    issen do 96 144 sheet05-10-toddler right 0.3 run 0.211,0.82
+    issen do 96 144 sheet06-04-grandmother right 0.3 run 0.294,0.82
+    issen do 96 144 sheet08-04-bride right 0.3 run 0.377,0.82
+    issen do 96 144 sheet06-02-ballerina right 0.3 run 0.460,0.82
+    issen do 96 144 sheet05-02-wheelchair right 0.3 run 0.543,0.82
+    issen do 96 144 sheet09-04-twins right 0.3 run 0.626,0.82
+    issen do 96 144 sheet09-09-walker-elder right 0.3 run 0.709,0.82
+    issen do 96 144 sheet05-05-runner right 0.3 run 0.792,0.82
+    issen do 96 144 sheet07-10-baby-crawling right 0.3 run 0.875,0.82
+    issen do 96 144 blue-duelist right 0.3 run 0.958,0.82
+
+shot 144 192 dutch-push-in 24 35 0.0 11.00 1.2 ""
+    bg issen_arena
+    issen do 144 192 sheet05-06-average-man right 0.3 jump 0.045,0.82
+    issen do 144 192 sheet06-01-sumo right 0.3 jump 0.128,0.82
+    issen do 144 192 sheet05-10-toddler right 0.3 jump 0.211,0.82
+    issen do 144 192 sheet06-04-grandmother right 0.3 jump 0.294,0.82
+    issen do 144 192 sheet08-04-bride right 0.3 jump 0.377,0.82
+    issen do 144 192 sheet06-02-ballerina right 0.3 jump 0.460,0.82
+    issen do 144 192 sheet05-02-wheelchair right 0.3 jump 0.543,0.82
+    issen do 144 192 sheet09-04-twins right 0.3 jump 0.626,0.82
+    issen do 144 192 sheet09-09-walker-elder right 0.3 jump 0.709,0.82
+    issen do 144 192 sheet05-05-runner right 0.3 jump 0.792,0.82
+    issen do 144 192 sheet07-10-baby-crawling right 0.3 jump 0.875,0.82
+    issen do 144 192 blue-duelist right 0.3 jump 0.958,0.82
+
+shot 192 240 dutch-push-in 24 35 0.0 11.00 1.2 ""
+    bg issen_arena
+    issen do 192 240 sheet05-06-average-man right 0.3 wave 0.045,0.82
+    issen do 192 240 sheet06-01-sumo right 0.3 wave 0.128,0.82
+    issen do 192 240 sheet05-10-toddler right 0.3 wave 0.211,0.82
+    issen do 192 240 sheet06-04-grandmother right 0.3 wave 0.294,0.82
+    issen do 192 240 sheet08-04-bride right 0.3 wave 0.377,0.82
+    issen do 192 240 sheet06-02-ballerina right 0.3 wave 0.460,0.82
+    issen do 192 240 sheet05-02-wheelchair right 0.3 wave 0.543,0.82
+    issen do 192 240 sheet09-04-twins right 0.3 wave 0.626,0.82
+    issen do 192 240 sheet09-09-walker-elder right 0.3 wave 0.709,0.82
+    issen do 192 240 sheet05-05-runner right 0.3 wave 0.792,0.82
+    issen do 192 240 sheet07-10-baby-crawling right 0.3 wave 0.875,0.82
+    issen do 192 240 blue-duelist right 0.3 wave 0.958,0.82
+
+shot 240 288 dutch-push-in 24 35 0.0 11.00 1.2 ""
+    bg issen_arena
+    issen do 240 288 sheet05-06-average-man right 0.3 talk 0.045,0.82
+    issen do 240 288 sheet06-01-sumo right 0.3 talk 0.128,0.82
+    issen do 240 288 sheet05-10-toddler right 0.3 talk 0.211,0.82
+    issen do 240 288 sheet06-04-grandmother right 0.3 talk 0.294,0.82
+    issen do 240 288 sheet08-04-bride right 0.3 talk 0.377,0.82
+    issen do 240 288 sheet06-02-ballerina right 0.3 talk 0.460,0.82
+    issen do 240 288 sheet05-02-wheelchair right 0.3 talk 0.543,0.82
+    issen do 240 288 sheet09-04-twins right 0.3 talk 0.626,0.82
+    issen do 240 288 sheet09-09-walker-elder right 0.3 talk 0.709,0.82
+    issen do 240 288 sheet05-05-runner right 0.3 talk 0.792,0.82
+    issen do 240 288 sheet07-10-baby-crawling right 0.3 talk 0.875,0.82
+    issen do 240 288 blue-duelist right 0.3 talk 0.958,0.82
+
+shot 288 336 dutch-push-in 24 35 0.0 11.00 1.2 ""
+    bg issen_arena
+    issen do 288 336 sheet05-06-average-man right 0.3 bow 0.045,0.82
+    issen do 288 336 sheet06-01-sumo right 0.3 bow 0.128,0.82
+    issen do 288 336 sheet05-10-toddler right 0.3 bow 0.211,0.82
+    issen do 288 336 sheet06-04-grandmother right 0.3 bow 0.294,0.82
+    issen do 288 336 sheet08-04-bride right 0.3 bow 0.377,0.82
+    issen do 288 336 sheet06-02-ballerina right 0.3 bow 0.460,0.82
+    issen do 288 336 sheet05-02-wheelchair right 0.3 bow 0.543,0.82
+    issen do 288 336 sheet09-04-twins right 0.3 bow 0.626,0.82
+    issen do 288 336 sheet09-09-walker-elder right 0.3 bow 0.709,0.82
+    issen do 288 336 sheet05-05-runner right 0.3 bow 0.792,0.82
+    issen do 288 336 sheet07-10-baby-crawling right 0.3 bow 0.875,0.82
+    issen do 288 336 blue-duelist right 0.3 bow 0.958,0.82
+
+shot 336 384 dutch-push-in 24 35 0.0 11.00 1.2 ""
+    bg issen_arena
+    issen do 336 384 sheet05-06-average-man right 0.3 cheer 0.045,0.82
+    issen do 336 384 sheet06-01-sumo right 0.3 cheer 0.128,0.82
+    issen do 336 384 sheet05-10-toddler right 0.3 cheer 0.211,0.82
+    issen do 336 384 sheet06-04-grandmother right 0.3 cheer 0.294,0.82
+    issen do 336 384 sheet08-04-bride right 0.3 cheer 0.377,0.82
+    issen do 336 384 sheet06-02-ballerina right 0.3 cheer 0.460,0.82
+    issen do 336 384 sheet05-02-wheelchair right 0.3 cheer 0.543,0.82
+    issen do 336 384 sheet09-04-twins right 0.3 cheer 0.626,0.82
+    issen do 336 384 sheet09-09-walker-elder right 0.3 cheer 0.709,0.82
+    issen do 336 384 sheet05-05-runner right 0.3 cheer 0.792,0.82
+    issen do 336 384 sheet07-10-baby-crawling right 0.3 cheer 0.875,0.82
+    issen do 336 384 blue-duelist right 0.3 cheer 0.958,0.82
+
+shot 384 432 dutch-push-in 24 35 0.0 11.00 1.2 ""
+    bg issen_arena
+    issen do 384 432 sheet05-06-average-man right 0.3 sad 0.045,0.82
+    issen do 384 432 sheet06-01-sumo right 0.3 sad 0.128,0.82
+    issen do 384 432 sheet05-10-toddler right 0.3 sad 0.211,0.82
+    issen do 384 432 sheet06-04-grandmother right 0.3 sad 0.294,0.82
+    issen do 384 432 sheet08-04-bride right 0.3 sad 0.377,0.82
+    issen do 384 432 sheet06-02-ballerina right 0.3 sad 0.460,0.82
+    issen do 384 432 sheet05-02-wheelchair right 0.3 sad 0.543,0.82
+    issen do 384 432 sheet09-04-twins right 0.3 sad 0.626,0.82
+    issen do 384 432 sheet09-09-walker-elder right 0.3 sad 0.709,0.82
+    issen do 384 432 sheet05-05-runner right 0.3 sad 0.792,0.82
+    issen do 384 432 sheet07-10-baby-crawling right 0.3 sad 0.875,0.82
+    issen do 384 432 blue-duelist right 0.3 sad 0.958,0.82
+
+shot 432 480 dutch-push-in 24 35 0.0 11.00 1.2 ""
+    bg issen_arena
+    issen do 432 480 sheet05-06-average-man right 0.3 attack 0.045,0.82
+    issen do 432 480 sheet06-01-sumo right 0.3 attack 0.128,0.82
+    issen do 432 480 sheet05-10-toddler right 0.3 attack 0.211,0.82
+    issen do 432 480 sheet06-04-grandmother right 0.3 attack 0.294,0.82
+    issen do 432 480 sheet08-04-bride right 0.3 attack 0.377,0.82
+    issen do 432 480 sheet06-02-ballerina right 0.3 attack 0.460,0.82
+    issen do 432 480 sheet05-02-wheelchair right 0.3 attack 0.543,0.82
+    issen do 432 480 sheet09-04-twins right 0.3 attack 0.626,0.82
+    issen do 432 480 sheet09-09-walker-elder right 0.3 attack 0.709,0.82
+    issen do 432 480 sheet05-05-runner right 0.3 attack 0.792,0.82
+    issen do 432 480 sheet07-10-baby-crawling right 0.3 attack 0.875,0.82
+    issen do 432 480 blue-duelist right 0.3 attack 0.958,0.82
+
+shot 480 528 dutch-push-in 24 35 0.0 11.00 1.2 ""
+    bg issen_arena
+    issen do 480 528 sheet05-06-average-man right 0.3 dance 0.045,0.82
+    issen do 480 528 sheet06-01-sumo right 0.3 dance 0.128,0.82
+    issen do 480 528 sheet05-10-toddler right 0.3 dance 0.211,0.82
+    issen do 480 528 sheet06-04-grandmother right 0.3 dance 0.294,0.82
+    issen do 480 528 sheet08-04-bride right 0.3 dance 0.377,0.82
+    issen do 480 528 sheet06-02-ballerina right 0.3 dance 0.460,0.82
+    issen do 480 528 sheet05-02-wheelchair right 0.3 dance 0.543,0.82
+    issen do 480 528 sheet09-04-twins right 0.3 dance 0.626,0.82
+    issen do 480 528 sheet09-09-walker-elder right 0.3 dance 0.709,0.82
+    issen do 480 528 sheet05-05-runner right 0.3 dance 0.792,0.82
+    issen do 480 528 sheet07-10-baby-crawling right 0.3 dance 0.875,0.82
+    issen do 480 528 blue-duelist right 0.3 dance 0.958,0.82

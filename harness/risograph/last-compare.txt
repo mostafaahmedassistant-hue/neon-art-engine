@@ -1,0 +1,3 @@
+MEAN 1.2018  EDGE 4.586  FLAT 1.090  (edge px 3.2%) vs harness/risograph/engine-reference.png
+composition: the style-proof plate (harness/flatVector/plate.ts), style id risograph, 720x1280
+note: MEAN is dominated by FLAT, which is the medium noise floor, not by accuracy. Compare styles by FLAT for the medium and by EDGE for the rasteriser.

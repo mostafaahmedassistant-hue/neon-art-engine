@@ -1,0 +1,12 @@
+scene 2d
+style 2d
+size 1080 1920
+fps 24
+
+# a proof of the sprite pass on the night street the reference frame was drawn against
+shot 0 108 dutch-push-in 24 35 0.0 11.00 1.2 "It was still burning."
+    bg street_rain
+    char sara pose stand expr neutral at 0.56 0.9155 scale 0.92
+    vfx sprite fire 0 108 0.30 0.86 1.25 glow 0.62 prop barrel
+    vfx vignette amount 0.60
+    light left cool 0.16

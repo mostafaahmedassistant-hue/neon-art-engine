@@ -1,0 +1,206 @@
+{
+ "backgrounds": [
+  {
+   "name": "moonlit-keep",
+   "file": "moonlit-keep.png",
+   "source": "open-era/OpenAssets (GitHub)",
+   "license": "CC0-1.0",
+   "modifiable": [
+    "scale",
+    "crop",
+    "tint"
+   ],
+   "style": "neon (dark navy, glowing rim); original in backgrounds/original/"
+  },
+  {
+   "name": "forest-sanctuary",
+   "file": "forest-sanctuary.png",
+   "source": "open-era/OpenAssets (GitHub)",
+   "license": "CC0-1.0",
+   "modifiable": [
+    "scale",
+    "crop",
+    "tint"
+   ],
+   "style": "neon (dark navy, glowing rim); original in backgrounds/original/"
+  },
+  {
+   "name": "winter-pass",
+   "file": "winter-pass.png",
+   "source": "open-era/OpenAssets (GitHub)",
+   "license": "CC0-1.0",
+   "modifiable": [
+    "scale",
+    "crop",
+    "tint"
+   ],
+   "style": "neon (dark navy, glowing rim); original in backgrounds/original/"
+  },
+  {
+   "name": "harvest-moon",
+   "file": "harvest-moon.png",
+   "source": "open-era/OpenAssets (GitHub)",
+   "license": "CC0-1.0",
+   "modifiable": [
+    "scale",
+    "crop",
+    "tint"
+   ],
+   "style": "neon (dark navy, glowing rim); original in backgrounds/original/"
+  },
+  {
+   "name": "blue-hour",
+   "file": "blue-hour.png",
+   "source": "open-era/OpenAssets (GitHub)",
+   "license": "CC0-1.0",
+   "modifiable": [
+    "scale",
+    "crop",
+    "tint"
+   ],
+   "style": "neon (dark navy, glowing rim); original in backgrounds/original/"
+  },
+  {
+   "name": "floating-islands-balloon-sky",
+   "file": "floating-islands-balloon-sky.png",
+   "source": "open-era/OpenAssets (GitHub)",
+   "license": "CC0-1.0",
+   "modifiable": [
+    "scale",
+    "crop",
+    "tint"
+   ],
+   "style": "neon (dark navy, glowing rim); original in backgrounds/original/"
+  }
+ ],
+ "clothes": [
+  {
+   "name": "hoodie",
+   "file": "hoodie.svg",
+   "source": "original parametric template",
+   "license": "MIT",
+   "modifiable": [
+    "accent",
+    "flare",
+    "length",
+    "pose (sleeves follow arms)",
+    "primary",
+    "scale",
+    "secondary",
+    "width"
+   ],
+   "fitted": true,
+   "layers": "assets2d/clothes/fitted/fitted-outfits.json"
+  },
+  {
+   "name": "jacket",
+   "file": "jacket.svg",
+   "source": "original parametric template",
+   "license": "MIT",
+   "modifiable": [
+    "accent",
+    "flare",
+    "length",
+    "pose (sleeves follow arms)",
+    "primary",
+    "scale",
+    "secondary",
+    "width"
+   ],
+   "fitted": true,
+   "layers": "assets2d/clothes/fitted/fitted-outfits.json"
+  },
+  {
+   "name": "dress",
+   "file": "dress.svg",
+   "source": "original parametric template",
+   "license": "MIT",
+   "modifiable": [
+    "accent",
+    "flare",
+    "length",
+    "pose (sleeves follow arms)",
+    "primary",
+    "scale",
+    "secondary",
+    "width"
+   ],
+   "fitted": true,
+   "layers": "assets2d/clothes/fitted/fitted-outfits.json"
+  },
+  {
+   "name": "robe",
+   "file": "robe.svg",
+   "source": "original parametric template",
+   "license": "MIT",
+   "modifiable": [
+    "accent",
+    "flare",
+    "length",
+    "pose (sleeves follow arms)",
+    "primary",
+    "scale",
+    "secondary",
+    "width"
+   ],
+   "fitted": true,
+   "layers": "assets2d/clothes/fitted/fitted-outfits.json"
+  },
+  {
+   "name": "armor",
+   "file": "armor.svg",
+   "source": "original parametric template",
+   "license": "MIT",
+   "modifiable": [
+    "accent",
+    "flare",
+    "length",
+    "pose (sleeves follow arms)",
+    "primary",
+    "scale",
+    "secondary",
+    "width"
+   ],
+   "fitted": true,
+   "layers": "assets2d/clothes/fitted/fitted-outfits.json"
+  },
+  {
+   "name": "suit",
+   "file": "suit.svg",
+   "source": "original parametric template",
+   "license": "MIT",
+   "modifiable": [
+    "accent",
+    "flare",
+    "length",
+    "pose (sleeves follow arms)",
+    "primary",
+    "scale",
+    "secondary",
+    "width"
+   ],
+   "fitted": true,
+   "layers": "assets2d/clothes/fitted/fitted-outfits.json"
+  },
+  {
+   "name": "duelist-blue-outfit-black",
+   "file": "duelist-blue-outfit-black.png",
+   "source": "extracted from blue/red duelist drawing, black/grayscale base",
+   "license": "original",
+   "modifiable": [
+    "tint color",
+    "scale"
+   ]
+  },
+  {
+   "name": "duelist-red-outfit-black",
+   "file": "duelist-red-outfit-black.png",
+   "source": "extracted from blue/red duelist drawing, black/grayscale base",
+   "license": "original",
+   "modifiable": [
+    "tint color",
+    "scale"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+scene 2d
+size 1280 720
+fps 24
+
+shot 0 48 dutch-push-in 24 35 0.0 11.00 1.2 ""
+    bg issen_arena
+    issen do 0 48 sample-figure right 0.55 walk 0.030,0.85 0.150,0.85
+    issen do 0 48 sheet05-06-average-man right 0.42 walk 0.190,0.85 0.310,0.85
+    issen do 0 48 sheet06-01-sumo right 0.42 walk 0.350,0.85 0.470,0.85
+    issen do 0 48 sheet05-10-toddler right 0.42 walk 0.510,0.85 0.630,0.85
+    issen do 0 48 sheet05-05-runner right 0.42 walk 0.670,0.85 0.790,0.85
+    issen do 0 48 blue-duelist right 0.42 walk 0.830,0.85 0.950,0.85
+
+shot 48 96 dutch-push-in 24 35 0.0 11.00 1.2 ""
+    bg issen_arena
+    issen do 48 96 sample-figure right 0.55 run 0.030,0.85 0.150,0.85
+    issen do 48 96 sheet05-06-average-man right 0.42 run 0.190,0.85 0.310,0.85
+    issen do 48 96 sheet06-01-sumo right 0.42 run 0.350,0.85 0.470,0.85
+    issen do 48 96 sheet05-10-toddler right 0.42 run 0.510,0.85 0.630,0.85
+    issen do 48 96 sheet05-05-runner right 0.42 run 0.670,0.85 0.790,0.85
+    issen do 48 96 blue-duelist right 0.42 run 0.830,0.85 0.950,0.85
+
+shot 96 144 dutch-push-in 24 35 0.0 11.00 1.2 ""
+    bg issen_arena
+    issen do 96 144 sample-figure right 0.55 jump 0.090,0.85
+    issen do 96 144 sheet05-06-average-man right 0.42 jump 0.250,0.85
+    issen do 96 144 sheet06-01-sumo right 0.42 jump 0.410,0.85
+    issen do 96 144 sheet05-10-toddler right 0.42 jump 0.570,0.85
+    issen do 96 144 sheet05-05-runner right 0.42 jump 0.730,0.85
+    issen do 96 144 blue-duelist right 0.42 jump 0.890,0.85
+
+shot 144 192 dutch-push-in 24 35 0.0 11.00 1.2 ""
+    bg issen_arena
+    issen do 144 192 sample-figure right 0.55 wave 0.090,0.85
+    issen do 144 192 sheet05-06-average-man right 0.42 wave 0.250,0.85
+    issen do 144 192 sheet06-01-sumo right 0.42 wave 0.410,0.85
+    issen do 144 192 sheet05-10-toddler right 0.42 wave 0.570,0.85
+    issen do 144 192 sheet05-05-runner right 0.42 wave 0.730,0.85
+    issen do 144 192 blue-duelist right 0.42 wave 0.890,0.85
+
+shot 192 240 dutch-push-in 24 35 0.0 11.00 1.2 ""
+    bg issen_arena
+    issen do 192 240 sample-figure right 0.55 attack 0.090,0.85
+    issen do 192 240 sheet05-06-average-man right 0.42 attack 0.250,0.85
+    issen do 192 240 sheet06-01-sumo right 0.42 attack 0.410,0.85
+    issen do 192 240 sheet05-10-toddler right 0.42 attack 0.570,0.85
+    issen do 192 240 sheet05-05-runner right 0.42 attack 0.730,0.85
+    issen do 192 240 blue-duelist right 0.42 attack 0.890,0.85
+
+shot 240 288 dutch-push-in 24 35 0.0 11.00 1.2 ""
+    bg issen_arena
+    issen do 240 288 sample-figure right 0.55 dance 0.090,0.85
+    issen do 240 288 sheet05-06-average-man right 0.42 dance 0.250,0.85
+    issen do 240 288 sheet06-01-sumo right 0.42 dance 0.410,0.85
+    issen do 240 288 sheet05-10-toddler right 0.42 dance 0.570,0.85
+    issen do 240 288 sheet05-05-runner right 0.42 dance 0.730,0.85
+    issen do 240 288 blue-duelist right 0.42 dance 0.890,0.85

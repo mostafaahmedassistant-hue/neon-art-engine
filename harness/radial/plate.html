@@ -1,0 +1,96 @@
+<!doctype html><html><head><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden}canvas{display:block}</style></head>
+<body><canvas id="c" width="1350" height="1080"></canvas><script>
+const c = document.getElementById('c'), g = c.getContext('2d');
+g.fillStyle = '#fff'; g.fillRect(0, 0, 1350, 1080);
+// ---- left half: single-pair gradients (v4's four cases, coordinates unchanged)
+let A = g.createRadialGradient(120, 110, 10, 140, 130, 220);
+A.addColorStop(0, 'rgba(0,0,0,1)'); A.addColorStop(1, 'rgba(255,255,255,1)');
+g.fillStyle = A; g.fillRect(0, 0, 270, 270);
+let B = g.createRadialGradient(400, 140, 200, 400, 140, 40);
+B.addColorStop(0, 'rgba(0,0,0,1)'); B.addColorStop(1, 'rgba(255,255,255,1)');
+g.fillStyle = B; g.fillRect(270, 0, 270, 270);
+g.save(); g.translate(0, 270); g.scale(0.9, 0.9);
+let C = g.createRadialGradient(120, 110, 10, 140, 130, 220);
+C.addColorStop(0, 'rgba(0,0,0,1)'); C.addColorStop(1, 'rgba(255,255,255,1)');
+g.fillStyle = C; g.fillRect(0, 0, 300, 300); g.restore();
+g.save(); g.translate(405, 405); g.rotate(0.5);
+let D = g.createLinearGradient(-100, 0, 100, 0);
+D.addColorStop(0, 'rgba(200,20,20,1)'); D.addColorStop(1, 'rgba(20,20,200,1)');
+g.fillStyle = D; g.fillRect(-135, -135, 270, 270); g.restore();
+// ---- right half: a MIDDLE STOP, which is where a real kit's gradients live
+// E: three stops, opaque at 0, part-transparent at 0.55, transparent at 1
+let E = g.createRadialGradient(675, 110, 10, 695, 130, 220);
+E.addColorStop(0, 'rgba(20,61,140,1)'); E.addColorStop(0.55, 'rgba(41,120,199,0.85)'); E.addColorStop(1, 'rgba(255,255,255,0)');
+g.fillStyle = E; g.fillRect(540, 0, 270, 270);
+// F: three stops, a hard mid-alpha ramp, black to white
+let F = g.createRadialGradient(945, 110, 10, 965, 130, 220);
+F.addColorStop(0, 'rgba(0,0,0,1)'); F.addColorStop(0.55, 'rgba(128,128,128,0.5)'); F.addColorStop(1, 'rgba(255,255,255,0)');
+g.fillStyle = F; g.fillRect(810, 0, 270, 270);
+// G: E again inside translate + 0.9 scale
+g.save(); g.translate(0, 270); g.scale(0.9, 0.9);
+let G = g.createRadialGradient(675, 110, 10, 695, 130, 220);
+G.addColorStop(0, 'rgba(20,61,140,1)'); G.addColorStop(0.55, 'rgba(41,120,199,0.85)'); G.addColorStop(1, 'rgba(255,255,255,0)');
+g.fillStyle = G; g.fillRect(600, 0, 300, 300); g.restore();
+// H: three stops on a line, inside a rotate
+g.save(); g.translate(945, 405); g.rotate(0.5);
+let H = g.createLinearGradient(-100, 0, 100, 0);
+H.addColorStop(0, 'rgba(200,20,20,1)'); H.addColorStop(0.55, 'rgba(20,200,60,0.8)'); H.addColorStop(1, 'rgba(20,20,200,0)');
+g.fillStyle = H; g.fillRect(-135, -135, 270, 270); g.restore();
+
+// ---- third row: an OPAQUE colour fading to a FULLY TRANSPARENT DIFFERENT colour. Premultiplied
+// interpolation keeps the first colour and only fades alpha; straight interpolation shifts the hue.
+// I: radial, red -> transparent blue
+let I = g.createRadialGradient(675, 650, 10, 695, 670, 220);
+I.addColorStop(0, 'rgba(255,0,0,1)'); I.addColorStop(1, 'rgba(0,0,255,0)');
+g.fillStyle = I; g.fillRect(540, 540, 270, 270);
+// J: the same pair the other way round
+let J = g.createRadialGradient(945, 650, 10, 965, 670, 220);
+J.addColorStop(0, 'rgba(0,0,255,0)'); J.addColorStop(1, 'rgba(255,0,0,1)');
+g.fillStyle = J; g.fillRect(810, 540, 270, 270);
+// K: linear, red -> transparent blue, no transform
+let K = g.createLinearGradient(0, 650, 270, 650);
+K.addColorStop(0, 'rgba(255,0,0,1)'); K.addColorStop(1, 'rgba(0,0,255,0)');
+g.fillStyle = K; g.fillRect(0, 540, 270, 270);
+// L: the same linear inside a rotate
+g.save(); g.translate(405, 675); g.rotate(0.5);
+let L = g.createLinearGradient(-100, 0, 100, 0);
+L.addColorStop(0, 'rgba(255,0,0,1)'); L.addColorStop(1, 'rgba(0,0,255,0)');
+g.fillStyle = L; g.fillRect(-135, -135, 270, 270); g.restore();
+
+// ---- fourth row: the material agent's atom call. The two circles NEST (|d| = 0.816r against
+// r1 - r0 = 1.17r), so the quadratic opens downward and the root choice is the whole picture.
+// Three OPAQUE stops, so the alpha domain cannot confound it.
+function atom(g, cx, cy, r) {
+  const G = g.createRadialGradient(cx - 0.38 * r, cy - 0.42 * r, 0.08 * r, cx + 0.15 * r, cy + 0.20 * r, 1.25 * r);
+  G.addColorStop(0, 'rgba(255,255,255,1)');
+  G.addColorStop(0.42, 'rgba(242,191,38,1)');
+  G.addColorStop(1, 'rgba(128,51,13,1)');
+  g.fillStyle = G; g.fillRect(cx - 135, cy - 135, 270, 270);
+}
+// M: at identity
+atom(g, 135, 945, 110);
+// N: the same call inside translate + 0.9 scale
+g.save(); g.translate(270, 810); g.scale(0.9, 0.9); atom(g, 150, 150, 110); g.restore();
+// P: the same call inside translate + 1.25 scale
+g.save(); g.translate(540, 810); g.scale(1.25, 1.25); atom(g, 108, 108, 110); g.restore();
+
+// Q: the atom under translate + ROTATE. A uniform scale keeps a canvas-space circle a circle, so the
+// three cases above cannot separate the spaces; a rotation can.
+g.save(); g.translate(945, 945); g.rotate(0.4); atom(g, 0, 0, 110); g.restore();
+
+// R: the material agent's discriminator - a CLIP TO THE SAME PATH it then fills, under a rotation.
+// A non-convex quad ring, not a circle: a circle stays a circle under a rotation and cannot show a
+// space mismatch. This is the one shape of call brand does not make.
+const RING = [[43.56, 0.0], [21.892, 11.5541], [0.0, 24.13], [-24.1831, 12.7633], [-42.48, 0.0], [-19.3464, -10.2106], [-0.0, -20.71], [20.6192, -10.8824]];
+function ringPath(g) {
+  g.beginPath(); g.moveTo(RING[0][0], RING[0][1]);
+  for (let i = 1; i < RING.length; i++) g.lineTo(RING[i][0], RING[i][1]);
+  g.closePath();
+}
+g.save(); g.translate(1215, 945); g.rotate(1.2217);
+ringPath(g); g.clip();
+const Rg = g.createRadialGradient(-8.0190, -8.4413, 10.0, 1.6838, -0.3819, 49.9);
+Rg.addColorStop(0, 'rgba(232,146,80,1)'); Rg.addColorStop(0.5, 'rgba(166,82,40,1)'); Rg.addColorStop(1, 'rgba(70,34,20,1)');
+g.fillStyle = Rg; ringPath(g); g.fill();
+g.restore();
+</script></body></html>

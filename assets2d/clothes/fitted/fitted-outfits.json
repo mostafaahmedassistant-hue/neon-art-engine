@@ -1,0 +1,54 @@
+{
+ "format": "fitted-wardrobe/1",
+ "how": "garment_layers(engine,model,outfit,primary,secondary,accent) builds layers from model body-part masks+pivots; render_fitted/render wears them in z-order, sleeves follow arm pose rotations. Black/grayscale base, tint recolors.",
+ "layers": [
+  "hood (behind garment/head)",
+  "garment_torso (after torso)",
+  "sleeve_upper_arm_L/R (after upper arm)",
+  "sleeve_forearm_L/R (after forearm, cuff before hand)"
+ ],
+ "outfits": {
+  "hoodie": {
+   "hem": 0.565,
+   "sleeve": "full",
+   "pad": 8,
+   "hood": true,
+   "pocket": true
+  },
+  "jacket": {
+   "hem": 0.585,
+   "sleeve": "full",
+   "pad": 8,
+   "collar": true,
+   "zipper": true
+  },
+  "dress": {
+   "hem": 0.78,
+   "sleeve": "upper",
+   "pad": 8,
+   "belt": true,
+   "flare": 0.16
+  },
+  "robe": {
+   "hem": 0.82,
+   "sleeve": "wide",
+   "pad": 12,
+   "collar": true,
+   "belt": true,
+   "flare": 0.13
+  },
+  "armor": {
+   "hem": 0.55,
+   "sleeve": "upper",
+   "pad": 13,
+   "plates": true
+  },
+  "suit": {
+   "hem": 0.6,
+   "sleeve": "full",
+   "pad": 8,
+   "collar": true,
+   "buttons": true
+  }
+ }
+}

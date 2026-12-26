@@ -1,0 +1,10 @@
+kit reference: engine-reference.png  720x1280
+plate        : /tmp/v9out/scratchboard.png  720x1280
+taken        : 2026-12-24T10:49:04
+reference    : rendered from the engine's own 0.18.0 TypeScript (art-engine-anidoodle-0.18.0-sfx-bed-source-2026-12-21.zip), plate.ts in this folder
+tree         : cute3d-render at /downloads/v9/art-engine-kits-2026-12-24-v9
+
+mean 1.047  max 46  >2/255 18.13%  (720x1280)
+block mean  b4 0.522 (max 9)   b8 0.470 (max 6)   - images averaged first, then differenced
+ink coverage  reference 36.9%  plate 35.3%   (a mean is only worth reading on a full frame)
+content box  reference (0, 37, 719, 881)  plate (0, 37, 719, 880)

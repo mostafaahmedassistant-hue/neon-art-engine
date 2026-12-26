@@ -1,0 +1,19 @@
+# The style proof: ONE scene, five seconds, rendered in every look. The only line that changes
+# between the three renders is `style`. Same rig, same camera, same caption, same effects event.
+scene 2d
+size 1080 1920
+fps 24
+
+shot 0 120 dutch-push-in 24 35 0.0 11.00 1.2 "The blade found the light."
+    bg police_night
+    style shader
+    char sara pose stand expr determined at 0.44 0.9155 scale 1.0
+    expr 30 angry
+    expr 78 determined
+    blink 24
+    blink 64
+    blink 106
+    cam zoom 1.00 1.16 ease in_out
+    light left cool 0.20
+    light right warm 0.08
+    fx impact 60 0.72 0.52 power 1.15 colour #8fd0ff hot #ff3b47

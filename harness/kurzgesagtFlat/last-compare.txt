@@ -1,0 +1,3 @@
+MEAN 0.1448  EDGE 11.960  FLAT 0.087  (edge px 0.5%) vs harness/kurzgesagtFlat/engine-reference.png
+composition: the style-proof plate (harness/flatVector/plate.ts), style id kurzgesagtFlat, 720x1280
+note: MEAN is dominated by FLAT, which is the medium noise floor, not by accuracy. Compare styles by FLAT for the medium and by EDGE for the rasteriser.

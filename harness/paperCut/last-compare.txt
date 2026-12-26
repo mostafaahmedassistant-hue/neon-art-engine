@@ -1,0 +1,3 @@
+MEAN 0.3353  EDGE 5.686  FLAT 0.201  (edge px 2.4%) vs harness/paperCut/engine-reference.png
+composition: the style-proof plate (harness/flatVector/plate.ts), style id paperCut, 720x1280
+note: MEAN is dominated by FLAT, which is the medium noise floor, not by accuracy. Compare styles by FLAT for the medium and by EDGE for the rasteriser.

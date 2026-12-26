@@ -1,0 +1,4 @@
+title: the same cutaway shot with a caption that runs off the edge, to prove the gate fires
+fps 30
+scene cutaway
+shot 0 48 dutch-push-in 24 35 0.14 11.00:8.80 1.2 "THIS CAPTION IS DELIBERATELY TOO LONG FOR THE FRAME AND MUST BE CAUGHT"

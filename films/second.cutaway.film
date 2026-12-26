@@ -1,0 +1,5 @@
+title: a second cutaway film, written entirely as a file
+fps 30
+scene cutaway
+shot 0 48 dutch-push-in 24 35 0.14 11.00:8.80 1.2 "HOT IS ALSO A RATE | NOT A NUMBER"
+shot 48 102 dolly-zoom 28 40 0.0 8.50:6.80 1.2 "TWO SCALES | ONE READING"

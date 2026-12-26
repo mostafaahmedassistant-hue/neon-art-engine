@@ -1,0 +1,10 @@
+kit reference: engine-reference.png  720x1280
+plate        : /tmp/v9out/stipple.png  720x1280
+taken        : 2026-12-24T10:49:04
+reference    : rendered from the engine's own 0.18.0 TypeScript (art-engine-anidoodle-0.18.0-sfx-bed-source-2026-12-21.zip), plate.ts in this folder
+tree         : cute3d-render at /downloads/v9/art-engine-kits-2026-12-24-v9
+
+mean 0.385  max 48  >2/255 4.27%  (720x1280)
+block mean  b4 0.171 (max 10)   b8 0.101 (max 4)   - images averaged first, then differenced
+ink coverage  reference 6.6%  plate 6.1%   (a mean is only worth reading on a full frame)
+content box  reference (101, 140, 607, 619)  plate (101, 140, 607, 619)
