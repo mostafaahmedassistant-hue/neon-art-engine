@@ -60,3 +60,6 @@
 - `sheet09-08-suit-woman`
 - `sheet09-09-walker-elder`
 - `sheet09-10-skateboard-youth`
+
+## Ghost-hand fix (2026-12-27, BoneDry trial)
+Cause: sheet model parts are overlapping horizontal strips, so hand pixels exist in upper_arm+forearm+hand (pirate: 61,112 duplicated px left, 42,102 right) and baked into torso/cloth; BoneDry single-mesh skinning also dragged the coat. Fix in `tools/clean_model_parts.py`: clip each limb part to a capsule around its own bone segment, partition overlaps to the nearest segment (duplication -> 0), erase baked arm/hand from underlayers with nearest-fill, strip baked background panel. Pirate parts cleaned in place; rigid single-bone segment motion then shows one hand, coat static. BoneDry itself not integrated: its SVG silhouette render is crude vs our PNG parts; algorithm integrated instead.
