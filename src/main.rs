@@ -15,6 +15,7 @@ use glam::{Mat3, Mat4, Quat, Vec3, Vec4};
 use std::f32::consts::PI;
 
 mod props;
+mod openfx; // OpenFX attack effects (MIT) sprite-sheet slash, hand-anchored
 #[cfg(feature = "csg-props")]
 mod props_csg; // csgrs CSG props -> GLB, feature csg-props
 mod textures;
@@ -2685,6 +2686,9 @@ fn main() {
         std::process::exit(props_csg::run(&args[1..]));
         #[cfg(not(feature = "csg-props"))]
         { eprintln!("make-prop needs: cargo build --release --features csg-props"); std::process::exit(2); }
+    }
+    if args.first().map(|a| a.as_str()) == Some("openfx-slash") {
+        std::process::exit(openfx::run(&args[1..]));
     }
     if args.first().map(|a| a.as_str()) == Some("filmcheck") {
         std::process::exit(filmcheck::run(&args[1..]));
