@@ -15,8 +15,8 @@ use glam::{Mat3, Mat4, Quat, Vec3, Vec4};
 use std::f32::consts::PI;
 
 mod props;
-mod openfx; // OpenFX attack effects (MIT) sprite-sheet slash, hand-anchored
 #[cfg(feature = "csg-props")]
+mod openfx; // OpenFX attack effects (MIT) sprite-sheet slash, hand-anchored
 mod props_csg; // csgrs CSG props -> GLB, feature csg-props
 mod textures;
 mod canvas;

@@ -60,9 +60,3 @@
 - `sheet09-08-suit-woman`
 - `sheet09-09-walker-elder`
 - `sheet09-10-skateboard-youth`
-
-## Ghost-hand fix (2026-12-27, BoneDry trial)
-Cause: sheet model parts are overlapping horizontal strips, so hand pixels exist in upper_arm+forearm+hand (pirate: 61,112 duplicated px left, 42,102 right) and baked into torso/cloth; BoneDry single-mesh skinning also dragged the coat. Fix in `tools/clean_model_parts.py`: clip each limb part to a capsule around its own bone segment, partition overlaps to the nearest segment (duplication -> 0), erase baked arm/hand from underlayers with nearest-fill, strip baked background panel. Pirate parts cleaned in place; rigid single-bone segment motion then shows one hand, coat static. BoneDry itself not integrated: its SVG silhouette render is crude vs our PNG parts; algorithm integrated instead.
-
-## All-60 clean (2026-12-27)
-`tools/clean_model_parts.py --all` generalized from pirate: arm pixels partitioned to nearest bone (overlap 4,537,213 -> 0 across 60), baked arm/hand duplicates erased from torso/cloth/hips (20,058,410 px), background wedges/panels outside rim silhouette removed (49,994,710 px across duplicated part strips; guard skips bg removal when flood would leak into body, e.g. baby-crawling/fat/elder panel remnants remain). Engine parts + body.png regenerated from cleaned full-size models. Audit: neon-models/clean-audit.jsonl.

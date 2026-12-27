@@ -92,3 +92,17 @@ python3 tools/add_model.py hero.png my-hero --body slim
 - راجع `my-hero-joints.png`. لو المفاصل غلط: افتح `tools/joints.html`، دوس عليها، احفظ، وشغّل تاني بـ `--joints joints.json`.
 - أحسن صورة: PNG شفاف، واقفة من قدام، والدراعين والرجلين بعيد عن الجسم.
 - الموديل الجديد من غير وش متحرك؛ وشه هو اللي في الصورة.
+
+## اللبس
+
+زوّد اللبس على اسم الموديل بعلامة `+`، في `issen do` أو `issen actor`:
+
+```
+issen do 0 48 sheet05-06-average-man+pants:black+hoodie:red right 0.55 walk 0.2,0.9 0.4,0.9
+```
+
+- `coat`: الطقم بستايل الأزرق والأحمر (معطف بذيول وبنطلون وبوت)، مثال: `+coat:blue`
+- القطع: `coat hoodie jacket suit armor dress robe pants`
+- الألوان: `blue red gold green purple teal pink white black` أو `#rrggbb`
+- اللبس بيترسم على صورة الموديل نفسه، فبياخد مقاسه وخطوط النيون ويتحرك معاه.
+- مثال جاهز: `films/wardrobe.2d.film`
