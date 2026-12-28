@@ -123,3 +123,11 @@ PASS on chibi, paper and blocky.
     CUTE3D_BLOCKY=1 /tmp/cr/release/cute3d-render /tmp/out.png gate check
     CUTE3D_BLOCKY=1 /tmp/cr/release/cute3d-render /tmp/out.png gate selftest
     CUTE3D_BLOCKY=1 /tmp/cr/release/cute3d-render /tmp/out.png gate check --json
+## Flicker gate (2026-12-28, Bounceville v1 color shimmer)
+
+`python3 tools/flicker_gate.py --source <scene.js> [--frames <frames/>]` must print
+`FLICKER GATE PASS` before render/delivery. It fail-stops on: camera jitter/handheld
+sin terms, pixelRatio < 1, JPEG quality < 90, shadow map < 1024, antialias off
+(source or CAPTURE_* env), and frame-diff oscillation > 0.2% of pixels flipping
+brightness direction >=3 times. Speed settings below these floors are not a
+render option. Tests: `tools/test_flicker_gate.py`.
