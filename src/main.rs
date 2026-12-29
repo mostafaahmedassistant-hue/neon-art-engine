@@ -15,8 +15,8 @@ use glam::{Mat3, Mat4, Quat, Vec3, Vec4};
 use std::f32::consts::PI;
 
 mod props;
-#[cfg(feature = "csg-props")]
 mod openfx; // OpenFX attack effects (MIT) sprite-sheet slash, hand-anchored
+#[cfg(feature = "csg-props")]
 mod props_csg; // csgrs CSG props -> GLB, feature csg-props
 mod textures;
 mod canvas;
@@ -37,6 +37,9 @@ mod lock; // not ported on purpose: approved-shot shas are the page's frames, no
 mod cut; // track.mjs cut and analyze as subcommands: the music bed cut to the film, no Node
 mod lipsync; // the voice drives the mouth: LPC formants to five shapes, one per frame
 mod mix; // track.mjs mix as a subcommand: the cue sheet's effects over a music bed, one wav + mix.json
+mod phys; // baked physics: the table reader and the draw pass, no solver
+#[cfg(feature = "physics")]
+mod phys_bake; // the Rapier bake (feature physics) that writes the table `phys` reads
 // style_data is a support module: build.rs already registers every src/style_*.rs, so it needs no
 // `mod` line here - adding one collides with the generated registry.
 
@@ -1371,7 +1374,7 @@ fn load_script(path: &str) -> Vec<FilmShot> {
             "beats" => {}
             // 2D style directives (src/style_2d.rs). The 2D pass reads them from the file itself,
             // so the loader's only job is to not reject a film that uses them.
-            "bg" | "layer" | "vfx" | "char" | "expr" | "blink" | "talk" | "light" | "closeup" | "fx" | "voice" | "says" | "walk" | "depth" | "gaze" | "closeup_dead" | "issen" => {}
+            "bg" | "layer" | "vfx" | "char" | "expr" | "blink" | "talk" | "light" | "closeup" | "fx" | "voice" | "says" | "walk" | "depth" | "gaze" | "closeup_dead" | "issen" | "phys" => {}
             "style" => {
                 // `style 2d`: the 2D path draws this film, beside the 3D path and not replacing it
                 match rest.trim() {
@@ -2692,6 +2695,13 @@ fn main() {
     }
     if args.first().map(|a| a.as_str()) == Some("filmcheck") {
         std::process::exit(filmcheck::run(&args[1..]));
+    }
+    // physics-bake: the solver runs in the bake and never in a render (PHYSICS.md)
+    if args.first().map(|a| a.as_str()) == Some("physics-bake") {
+        #[cfg(feature = "physics")]
+        std::process::exit(phys_bake::run(&args[1..]));
+        #[cfg(not(feature = "physics"))]
+        { eprintln!("physics-bake needs: cargo build --release --features physics"); std::process::exit(2); }
     }
     let out = args.first().cloned().unwrap_or_else(|| "frame.png".to_string());
     if args.iter().any(|a| a == "--texprove") {

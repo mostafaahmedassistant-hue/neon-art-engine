@@ -1,0 +1,28 @@
+scene 2d
+size 1280 720
+fps 24
+
+shot 0 480 dutch-push-in 24 35 0.0 11.00 1.0 ""
+    bg issen_arena
+    issen do 0 480 sheet09-05-giant+coat:blue right 0.62 idle 0.18,0.93
+    issen do 0 480 sheet05-04-short-fat+coat:red left 0.62 idle 0.82,0.93
+    issen fx 0 24 explosion 0.5,0.52 0.85 red
+    issen fx 24 48 lightning 0.5,0.52 0.85 blue
+    issen fx 48 72 vortex 0.5,0.52 0.85 purple
+    issen fx 72 96 shield 0.5,0.52 0.85 teal
+    issen fx 96 120 frost 0.5,0.52 0.85 teal
+    issen fx 120 144 lantern 0.5,0.52 0.85 gold
+    issen fx 144 168 portal 0.5,0.52 0.85 purple
+    issen fx 168 192 meteor 0.5,0.52 0.85 red
+    issen fx 192 216 heal 0.5,0.52 0.85 green
+    issen fx 216 240 spirit 0.5,0.52 0.85 gold
+    issen fx 240 264 swing-samurai-slash 0.5,0.52 0.85 blue
+    issen fx 264 288 swing-dash 0.5,0.52 0.85 teal
+    issen fx 288 312 swing-sword-slash 0.5,0.52 0.85 blue
+    issen fx 312 336 swing-gunshot 0.5,0.52 0.85 gold
+    issen fx 336 360 swing-ground-pound 0.5,0.52 0.85 gold
+    issen fx 360 384 swing-arrow-shot 0.5,0.52 0.85 green
+    issen fx 384 408 swing-fireball 0.5,0.52 0.85 red
+    issen fx 408 432 swing-fire-fist 0.5,0.52 0.85 red
+    issen fx 432 456 swing-dash-strike 0.5,0.52 0.85 blue
+    issen fx 456 480 swing-boomerang 0.5,0.52 0.85 pink

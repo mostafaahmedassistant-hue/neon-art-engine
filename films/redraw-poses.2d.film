@@ -1,0 +1,42 @@
+scene 2d
+size 900 500
+fps 24
+
+shot 0 216 dutch-push-in 24 35 0.0 9.00 1.0 ""
+    bg issen_arena
+    issen do 0 24 sheet04-07-elder-hunched right 0.68 wave 0.14,0.93
+    issen do 0 24 sheet05-09-hunched-belly right 0.68 wave 0.37,0.93
+    issen do 0 24 sheet06-04-grandmother right 0.68 wave 0.60,0.93
+    issen do 0 24 sheet05-02-wheelchair right 0.68 wave 0.83,0.93
+    issen do 24 48 sheet06-07-crutches right 0.68 wave 0.14,0.93
+    issen do 24 48 sheet07-02-thin-old-cane right 0.68 wave 0.37,0.93
+    issen do 24 48 sheet08-09-witch right 0.68 wave 0.60,0.93
+    issen do 24 48 sheet09-04-twins right 0.68 wave 0.83,0.93
+    issen do 48 72 sheet09-09-walker-elder right 0.68 wave 0.14,0.93
+    issen do 48 72 sheet09-10-skateboard-youth right 0.68 wave 0.37,0.93
+    issen do 48 72 sheet06-02-ballerina right 0.68 wave 0.60,0.93
+    issen do 48 72 sheet09-02-dancer right 0.68 wave 0.83,0.93
+    issen do 72 96 sheet04-07-elder-hunched right 0.68 attack 0.14,0.93
+    issen do 72 96 sheet05-09-hunched-belly right 0.68 attack 0.37,0.93
+    issen do 72 96 sheet06-04-grandmother right 0.68 attack 0.60,0.93
+    issen do 72 96 sheet05-02-wheelchair right 0.68 attack 0.83,0.93
+    issen do 96 120 sheet06-07-crutches right 0.68 attack 0.14,0.93
+    issen do 96 120 sheet07-02-thin-old-cane right 0.68 attack 0.37,0.93
+    issen do 96 120 sheet08-09-witch right 0.68 attack 0.60,0.93
+    issen do 96 120 sheet09-04-twins right 0.68 attack 0.83,0.93
+    issen do 120 144 sheet09-09-walker-elder right 0.68 attack 0.14,0.93
+    issen do 120 144 sheet09-10-skateboard-youth right 0.68 attack 0.37,0.93
+    issen do 120 144 sheet06-02-ballerina right 0.68 attack 0.60,0.93
+    issen do 120 144 sheet09-02-dancer right 0.68 attack 0.83,0.93
+    issen do 144 168 sheet04-07-elder-hunched right 0.68 dance 0.14,0.93
+    issen do 144 168 sheet05-09-hunched-belly right 0.68 dance 0.37,0.93
+    issen do 144 168 sheet06-04-grandmother right 0.68 dance 0.60,0.93
+    issen do 144 168 sheet05-02-wheelchair right 0.68 dance 0.83,0.93
+    issen do 168 192 sheet06-07-crutches right 0.68 dance 0.14,0.93
+    issen do 168 192 sheet07-02-thin-old-cane right 0.68 dance 0.37,0.93
+    issen do 168 192 sheet08-09-witch right 0.68 dance 0.60,0.93
+    issen do 168 192 sheet09-04-twins right 0.68 dance 0.83,0.93
+    issen do 192 216 sheet09-09-walker-elder right 0.68 dance 0.14,0.93
+    issen do 192 216 sheet09-10-skateboard-youth right 0.68 dance 0.37,0.93
+    issen do 192 216 sheet06-02-ballerina right 0.68 dance 0.60,0.93
+    issen do 192 216 sheet09-02-dancer right 0.68 dance 0.83,0.93

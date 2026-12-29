@@ -291,6 +291,7 @@ dependencies = [
  "image",
  "nalgebra",
  "pollster",
+ "rapier3d-f64",
  "serde_json",
  "wgpu",
 ]
@@ -607,6 +608,8 @@ checksum = "79f7d9f3c5adb32b20c91a75e49ba642d67cf8a0c3df7432e685f2bfefa14b78"
 dependencies = [
  "equivalent",
  "hashbrown 0.17.2",
+ "serde",
+ "serde_core",
 ]
 
 [[package]]
@@ -961,6 +964,7 @@ dependencies = [
  "downcast-rs",
  "either",
  "ena",
+ "indexmap",
  "log",
  "nalgebra",
  "num-derive",
@@ -1248,6 +1252,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c99284beb21666094ba2b75bbceda012e610f5479dfcc2d6e2426f53197ffd95"
 dependencies = [
  "approx",
+ "libm",
  "num-complex",
  "num-traits",
  "paste",

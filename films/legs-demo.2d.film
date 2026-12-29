@@ -1,0 +1,24 @@
+scene 2d
+size 900 500
+fps 24
+
+shot 0 48 dutch-push-in 24 35 0.0 11.00 1.0 ""
+    bg issen_arena
+    issen do 0 48 sheet05-05-runner right 0.6 walk 0.050,0.93 0.090,0.93
+    issen do 0 48 sheet05-10-toddler right 0.6 walk 0.193,0.93 0.233,0.93
+    issen do 0 48 sheet06-03-basketball-tall right 0.6 walk 0.336,0.93 0.376,0.93
+    issen do 0 48 sheet06-07-crutches right 0.6 walk 0.479,0.93 0.519,0.93
+    issen do 0 48 sheet07-02-thin-old-cane right 0.6 walk 0.622,0.93 0.662,0.93
+    issen do 0 48 sheet08-01-chef right 0.6 walk 0.765,0.93 0.805,0.93
+    issen do 0 48 sheet08-02-doctor right 0.6 walk 0.908,0.93 0.948,0.93
+
+shot 48 96 dutch-push-in 24 35 0.0 11.00 1.0 ""
+    bg issen_arena
+    issen do 48 96 sheet08-05-soldier right 0.6 walk 0.050,0.93 0.090,0.93
+    issen do 48 96 sheet08-07-clown right 0.6 walk 0.193,0.93 0.233,0.93
+    issen do 48 96 sheet08-10-king right 0.6 walk 0.336,0.93 0.376,0.93
+    issen do 48 96 sheet09-07-suit-man right 0.6 walk 0.479,0.93 0.519,0.93
+    issen do 48 96 sheet09-09-walker-elder right 0.6 walk 0.622,0.93 0.662,0.93
+    issen do 48 96 sheet09-10-skateboard-youth right 0.6 walk 0.765,0.93 0.805,0.93
+    issen do 48 96 sheet05-09-hunched-belly right 0.6 walk 0.908,0.93 0.948,0.93
+

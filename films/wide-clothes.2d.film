@@ -1,0 +1,22 @@
+scene 2d
+size 900 500
+fps 24
+
+shot 0 96 dutch-push-in 24 35 0.0 4.00 1.0 ""
+    bg issen_arena
+    issen do 0 24 sheet08-10-king right 0.68 wave 0.14,0.93
+    issen do 0 24 sheet08-04-bride right 0.68 wave 0.37,0.93
+    issen do 0 24 sheet08-06-monk right 0.68 wave 0.60,0.93
+    issen do 0 24 sheet06-08-robe-woman right 0.68 wave 0.83,0.93
+    issen do 24 48 sheet08-10-king right 0.68 walk 0.14,0.93
+    issen do 24 48 sheet08-04-bride right 0.68 walk 0.37,0.93
+    issen do 24 48 sheet08-06-monk right 0.68 walk 0.60,0.93
+    issen do 24 48 sheet06-08-robe-woman right 0.68 walk 0.83,0.93
+    issen do 48 72 sheet08-10-king right 0.68 attack 0.14,0.93
+    issen do 48 72 sheet08-04-bride right 0.68 attack 0.37,0.93
+    issen do 48 72 sheet08-06-monk right 0.68 attack 0.60,0.93
+    issen do 48 72 sheet06-08-robe-woman right 0.68 attack 0.83,0.93
+    issen do 72 96 sheet08-10-king right 0.68 dance 0.14,0.93
+    issen do 72 96 sheet08-04-bride right 0.68 dance 0.37,0.93
+    issen do 72 96 sheet08-06-monk right 0.68 dance 0.60,0.93
+    issen do 72 96 sheet06-08-robe-woman right 0.68 dance 0.83,0.93

@@ -2,14 +2,14 @@
  "name": "sheet05-02-wheelchair",
  "format": "neon-model/1",
  "canvas": {
-  "width": 711,
+  "width": 700,
   "height": 1020
  },
  "style": "front",
  "rim_color": [
-  69,
-  33,
-  148
+  204,
+  12,
+  255
  ],
  "parts": [
   {
@@ -17,287 +17,273 @@
    "file": "parts/upper_arm_left.png",
    "z": 1,
    "pivot": [
-    0.307,
-    0.2284
+    0.2746,
+    0.2554
    ],
    "bbox": [
-    0.2363,
-    0.1809,
-    0.4072,
-    0.4338
+    0.0632,
+    0.1103,
+    0.4861,
+    0.4005
    ],
-   "empty": false,
-   "holes_filled_px": 43130
+   "empty": false
   },
   {
    "name": "forearm_left",
    "file": "parts/forearm_left.png",
    "z": 2,
    "pivot": [
-    0.3001,
-    0.4099
+    0.2465,
+    0.4186
    ],
    "bbox": [
-    0.0415,
-    0.3623,
-    0.4072,
-    0.6152
+    0.035,
+    0.2735,
+    0.4579,
+    0.5637
    ],
-   "empty": false,
-   "holes_filled_px": 60683
+   "empty": false
   },
   {
    "name": "hand_left",
    "file": "parts/hand_left.png",
    "z": 3,
    "pivot": [
-    0.2042,
-    0.5868
+    0.2308,
+    0.5547
    ],
    "bbox": [
-    0.0436,
-    0.5436,
-    0.4072,
-    0.7363
+    0.0194,
+    0.4096,
+    0.4423,
+    0.6998
    ],
-   "empty": false,
-   "holes_filled_px": 56135
+   "empty": false
   },
   {
    "name": "cloth",
    "file": "parts/cloth.png",
    "z": 4,
    "pivot": [
-    0.5187,
-    0.5534
+    0.431,
+    0.5547
    ],
    "bbox": [
-    0.2349,
-    0.4833,
-    0.8024,
-    0.9848
+    0.2196,
+    0.4096,
+    0.6425,
+    0.6998
    ],
-   "empty": false,
-   "holes_filled_px": 153631
+   "empty": false
   },
   {
    "name": "thigh_left",
    "file": "parts/thigh_left.png",
    "z": 5,
    "pivot": [
-    0.2845,
-    0.5766
+    0.3653,
+    0.5547
    ],
    "bbox": [
-    0.0415,
-    0.5319,
-    0.5703,
-    0.7485
+    0.1539,
+    0.4096,
+    0.5768,
+    0.6998
    ],
-   "empty": false,
-   "holes_filled_px": 85373
+   "empty": false
   },
   {
    "name": "shin_left",
    "file": "parts/shin_left.png",
    "z": 6,
    "pivot": [
-    0.294,
-    0.7238
+    0.356,
+    0.7088
    ],
    "bbox": [
-    0.0591,
-    0.6775,
-    0.5703,
-    0.9181
+    0.1445,
+    0.5637,
+    0.5674,
+    0.8539
    ],
-   "empty": false,
-   "holes_filled_px": 55781
+   "empty": false
   },
   {
    "name": "foot_left",
    "file": "parts/foot_left.png",
    "z": 7,
    "pivot": [
-    0.2923,
-    0.8872
+    0.3497,
+    0.8902
    ],
    "bbox": [
-    0.0816,
-    0.8647,
-    0.545,
-    0.9848
+    0.1383,
+    0.7451,
+    0.5611,
+    1
    ],
-   "empty": false,
-   "holes_filled_px": 78
+   "empty": false
   },
   {
    "name": "thigh_right",
    "file": "parts/thigh_right.png",
    "z": 8,
    "pivot": [
-    0.7515,
-    0.5766
+    0.4967,
+    0.5547
    ],
    "bbox": [
-    0.4677,
-    0.5319,
-    0.9852,
-    0.7485
+    0.2853,
+    0.4096,
+    0.7081,
+    0.6998
    ],
-   "empty": false,
-   "holes_filled_px": 79561
+   "empty": false
   },
   {
    "name": "shin_right",
    "file": "parts/shin_right.png",
    "z": 9,
    "pivot": [
-    0.7435,
-    0.7238
+    0.5061,
+    0.7088
    ],
    "bbox": [
-    0.5105,
-    0.677,
-    0.9782,
-    0.9181
+    0.2947,
+    0.5637,
+    0.7175,
+    0.8539
    ],
-   "empty": false,
-   "holes_filled_px": 52959
+   "empty": false
   },
   {
    "name": "foot_right",
    "file": "parts/foot_right.png",
    "z": 10,
    "pivot": [
-    0.7452,
-    0.8872
+    0.5124,
+    0.8902
    ],
    "bbox": [
-    0.5373,
-    0.8779,
-    0.9536,
-    0.9838
+    0.3009,
+    0.7451,
+    0.7238,
+    1
    ],
-   "empty": false,
-   "holes_filled_px": 0
+   "empty": false
   },
   {
    "name": "hips",
    "file": "parts/hips.png",
    "z": 11,
    "pivot": [
-    0.5187,
-    0.4649
+    0.431,
+    0.5547
    ],
    "bbox": [
-    0.2602,
-    0.423,
-    0.82,
-    0.6034
+    0.2196,
+    0.4096,
+    0.6425,
+    0.6998
    ],
-   "empty": false,
-   "holes_filled_px": 66157
+   "empty": false
   },
   {
    "name": "torso",
    "file": "parts/torso.png",
    "z": 12,
    "pivot": [
-    0.5188,
-    0.2336
+    0.431,
+    0.2191
    ],
    "bbox": [
-    0.2736,
-    0.1809,
-    0.7855,
-    0.4946
+    0.2196,
+    0.074,
+    0.6425,
+    0.3642
    ],
-   "empty": false,
-   "holes_filled_px": 67794
+   "empty": false
   },
   {
    "name": "upper_arm_right",
    "file": "parts/upper_arm_right.png",
    "z": 13,
    "pivot": [
-    0.7305,
-    0.2285
+    0.5874,
+    0.2554
    ],
    "bbox": [
-    0.6357,
-    0.1809,
-    0.8017,
-    0.4338
+    0.376,
+    0.1103,
+    0.7989,
+    0.4005
    ],
-   "empty": false,
-   "holes_filled_px": 16530
+   "empty": false
   },
   {
    "name": "forearm_right",
    "file": "parts/forearm_right.png",
    "z": 14,
    "pivot": [
-    0.7374,
-    0.4099
+    0.6156,
+    0.4186
    ],
    "bbox": [
-    0.6737,
-    0.3922,
-    0.9852,
-    0.6152
+    0.4042,
+    0.2735,
+    0.827,
+    0.5637
    ],
-   "empty": false,
-   "holes_filled_px": 26085
+   "empty": false
   },
   {
    "name": "hand_right",
    "file": "parts/hand_right.png",
    "z": 15,
    "pivot": [
-    0.833,
-    0.5868
+    0.6312,
+    0.5547
    ],
    "bbox": [
-    0.6758,
-    0.5755,
-    0.9859,
-    0.7054
+    0.4198,
+    0.4096,
+    0.8426,
+    0.6998
    ],
-   "empty": false,
-   "holes_filled_px": 0
+   "empty": false
   },
   {
    "name": "head",
    "file": "parts/head.png",
    "z": 16,
    "pivot": [
-    0.5187,
-    0.193
+    0.431,
+    0.2191
    ],
    "bbox": [
-    0.2637,
-    0.026,
-    0.7743,
-    0.2093
+    0.2196,
+    0.074,
+    0.6425,
+    0.3642
    ],
-   "empty": false,
-   "holes_filled_px": 0
+   "empty": false
   }
  ],
  "face_anchor": null,
- "head_original_face_blanked": false,
- "notes": "Pivots from alpha-mass bands at joint edge of each part (shoulder/elbow/wrist/hip/knee/ankle/neck; weapon pivot = top/grip band). Face sprites neon style (angular glowing eye/mouth in rim color) placed at head center. Occluded areas in cut parts remain transparent holes. Faceless (2026-12-26): face overlays removed at user request; head has no baked eye/mouth. Motion capped (2026-12-27): front-facing sheet model, arm/leg pose angles scaled so cut arm/cape pieces do not swing as slabs.",
  "faceless": true,
+ "layered": true,
+ "arms": "free",
  "motion": [
-  1.0,
-  1.0,
-  0.45,
-  0.7
+  0.9,
+  0.9,
+  0.8,
+  0.5
  ],
- "cleaned": {
-  "overlap_after": 0,
-  "baked_erased_px": 404045,
-  "wedge_removed_px": 357882
- }
+ "reach": [
+  1,
+  1,
+  0.8,
+  0.5
+ ],
+ "notes": "Generated 2026-12-29 solo: one character per image on plain white empty background, flood-cut clean alpha, pivots from own silhouette, capsule arm layers."
 }

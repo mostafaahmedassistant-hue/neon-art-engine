@@ -1,0 +1,64 @@
+scene 2d
+size 1600 500
+fps 24
+
+shot 0 480 dutch-push-in 24 35 0.0 11.00 1.0 ""
+    bg issen_arena
+    issen do 0 48 sheet04-01-thin-tall right 0.72 walk 0.08,0.93 0.13,0.93
+    issen do 0 48 sheet04-02-fat right 0.72 walk 0.245,0.93 0.295,0.93
+    issen do 0 48 sheet04-03-muscular-tall right 0.72 walk 0.41000000000000003,0.93 0.46,0.93
+    issen do 0 48 sheet04-04-child right 0.72 walk 0.575,0.93 0.625,0.93
+    issen do 0 48 sheet04-05-slim-woman right 0.72 walk 0.74,0.93 0.79,0.93
+    issen do 0 48 sheet04-06-curvy-woman right 0.72 walk 0.905,0.93 0.9550000000000001,0.93
+    issen do 48 96 sheet04-07-elder-hunched right 0.72 walk 0.08,0.93 0.13,0.93
+    issen do 48 96 sheet04-08-stocky-muscular right 0.72 walk 0.245,0.93 0.295,0.93
+    issen do 48 96 sheet05-01-pregnant right 0.72 walk 0.41000000000000003,0.93 0.46,0.93
+    issen do 48 96 sheet05-02-wheelchair right 0.72 walk 0.575,0.93 0.625,0.93
+    issen do 48 96 sheet05-03-tall-dress right 0.72 walk 0.74,0.93 0.79,0.93
+    issen do 48 96 sheet05-04-short-fat right 0.72 walk 0.905,0.93 0.9550000000000001,0.93
+    issen do 96 144 sheet05-05-runner right 0.72 walk 0.08,0.93 0.13,0.93
+    issen do 96 144 sheet05-06-average-man right 0.72 walk 0.245,0.93 0.295,0.93
+    issen do 96 144 sheet05-07-backpack-girl right 0.72 walk 0.41000000000000003,0.93 0.46,0.93
+    issen do 96 144 sheet05-08-muscular right 0.72 walk 0.575,0.93 0.625,0.93
+    issen do 96 144 sheet05-09-hunched-belly right 0.72 walk 0.74,0.93 0.79,0.93
+    issen do 96 144 sheet05-10-toddler right 0.72 walk 0.905,0.93 0.9550000000000001,0.93
+    issen do 144 192 sheet06-01-sumo right 0.72 walk 0.08,0.93 0.13,0.93
+    issen do 144 192 sheet06-02-ballerina right 0.72 walk 0.245,0.93 0.295,0.93
+    issen do 144 192 sheet06-03-basketball-tall right 0.72 walk 0.41000000000000003,0.93 0.46,0.93
+    issen do 144 192 sheet06-04-grandmother right 0.72 walk 0.575,0.93 0.625,0.93
+    issen do 144 192 sheet06-05-bodybuilder-woman right 0.72 walk 0.74,0.93 0.79,0.93
+    issen do 144 192 sheet06-06-slouch-teen right 0.72 walk 0.905,0.93 0.9550000000000001,0.93
+    issen do 192 240 sheet06-07-crutches right 0.72 walk 0.08,0.93 0.13,0.93
+    issen do 192 240 sheet06-08-robe-woman right 0.72 walk 0.245,0.93 0.295,0.93
+    issen do 192 240 sheet06-09-dwarf right 0.72 walk 0.41000000000000003,0.93 0.46,0.93
+    issen do 192 240 sheet06-10-big-round-head right 0.72 walk 0.575,0.93 0.625,0.93
+    issen do 192 240 sheet07-01-boxer right 0.72 walk 0.74,0.93 0.79,0.93
+    issen do 192 240 sheet07-02-thin-old-cane right 0.72 walk 0.905,0.93 0.9550000000000001,0.93
+    issen do 240 288 sheet07-03-fat-tall right 0.72 walk 0.08,0.93 0.13,0.93
+    issen do 240 288 sheet07-04-small-girl right 0.72 walk 0.245,0.93 0.295,0.93
+    issen do 240 288 sheet07-05-swimmer-woman right 0.72 walk 0.41000000000000003,0.93 0.46,0.93
+    issen do 240 288 sheet07-06-prosthetic-man right 0.72 walk 0.575,0.93 0.625,0.93
+    issen do 240 288 sheet07-07-short-fat-round right 0.72 walk 0.74,0.93 0.79,0.93
+    issen do 240 288 sheet07-08-broad-hips-woman right 0.72 walk 0.905,0.93 0.9550000000000001,0.93
+    issen do 288 336 sheet07-09-lanky-man right 0.72 walk 0.08,0.93 0.13,0.93
+    issen do 288 336 sheet07-10-baby-crawling right 0.72 walk 0.245,0.93 0.295,0.93
+    issen do 288 336 sheet08-01-chef right 0.72 walk 0.41000000000000003,0.93 0.46,0.93
+    issen do 288 336 sheet08-02-doctor right 0.72 walk 0.575,0.93 0.625,0.93
+    issen do 288 336 sheet08-03-farmer right 0.72 walk 0.74,0.93 0.79,0.93
+    issen do 288 336 sheet08-04-bride right 0.72 walk 0.905,0.93 0.9550000000000001,0.93
+    issen do 336 384 sheet08-05-soldier right 0.72 walk 0.08,0.93 0.13,0.93
+    issen do 336 384 sheet08-06-monk right 0.72 walk 0.245,0.93 0.295,0.93
+    issen do 336 384 sheet08-07-clown right 0.72 walk 0.41000000000000003,0.93 0.46,0.93
+    issen do 336 384 sheet08-08-astronaut right 0.72 walk 0.575,0.93 0.625,0.93
+    issen do 336 384 sheet08-09-witch right 0.72 walk 0.74,0.93 0.79,0.93
+    issen do 336 384 sheet08-10-king right 0.72 walk 0.905,0.93 0.9550000000000001,0.93
+    issen do 384 432 sheet09-01-pirate right 0.72 walk 0.08,0.93 0.13,0.93
+    issen do 384 432 sheet09-02-dancer right 0.72 walk 0.245,0.93 0.295,0.93
+    issen do 384 432 sheet09-03-ball-man right 0.72 walk 0.41000000000000003,0.93 0.46,0.93
+    issen do 384 432 sheet09-04-twins right 0.72 walk 0.575,0.93 0.625,0.93
+    issen do 384 432 sheet09-05-giant right 0.72 walk 0.74,0.93 0.79,0.93
+    issen do 384 432 sheet09-06-tiny-woman right 0.72 walk 0.905,0.93 0.9550000000000001,0.93
+    issen do 432 480 sheet09-07-suit-man right 0.72 walk 0.08,0.93 0.13,0.93
+    issen do 432 480 sheet09-08-suit-woman right 0.72 walk 0.245,0.93 0.295,0.93
+    issen do 432 480 sheet09-09-walker-elder right 0.72 walk 0.41000000000000003,0.93 0.46,0.93
+    issen do 432 480 sheet09-10-skateboard-youth right 0.72 walk 0.575,0.93 0.625,0.93

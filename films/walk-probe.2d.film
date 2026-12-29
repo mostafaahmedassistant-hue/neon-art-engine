@@ -1,0 +1,7 @@
+scene 2d
+size 720 1280
+fps 24
+
+shot 0 85 dutch-push-in 24 35 0.0 11.00 1.0 ""
+    bg empty
+    issen do 0 85 sheet05-06-average-man right 0.5 walk 0.15,0.85 0.85,0.85

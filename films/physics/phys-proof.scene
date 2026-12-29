@@ -1,0 +1,26 @@
+# The physics proof: one heavy ball dropped onto a slab, five flakes flicked up around it.
+#
+# This is the same scene the TypeScript engine bakes in tools/physics-bake.mjs (0.18.0): the same
+# slab, the same ball, the same seed, the same fixed 120 Hz, so the two tables can be compared
+# body for body. The flakes are placed by the seed, not by hand.
+#
+#   cargo build --release --features physics
+#   ./target/release/cute3d-render physics-bake phys-proof --check
+#
+# Writes films/physics/phys-proof.table.json, which films/physics-proof.2d.film draws.
+
+hz 120
+seconds 3
+seed 20261215
+pxperm 380
+gravity 0 -9.81
+
+# The slab: 2.84 m across (1080 px at 380 px/m), its top face at y = 0.45 - the reference's ground.
+box slab hx 1.42105 hy 0.3 at 1.42105 0.15 fixed restitution 0.25 friction 0.6
+
+# The heavy ball, dropped from 3.1 m.
+ball ball radius 0.34 at 1.42105 3.1 restitution 0.45 friction 0.4
+
+# Five patina flakes. The generator is drawn in one fixed order per body - x, y, radius, vx, vy -
+# so the seed is load-bearing and a different one places a different scene.
+scatter 5 flake ball radius 0.07 0.10 x 0.45 2.55 y 1.5 2.2 velx -1.6 1.6 vely 1.4 3.0 restitution 0.55

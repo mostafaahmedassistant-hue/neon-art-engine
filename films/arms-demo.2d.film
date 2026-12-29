@@ -1,0 +1,14 @@
+scene 2d
+size 900 500
+fps 24
+
+shot 0 120 dutch-push-in 24 35 0.0 11.00 1.0 ""
+    bg issen_arena
+    issen do 0 60 sheet07-09-lanky-man right 0.7 wave 0.13,0.93
+    issen do 60 120 sheet07-09-lanky-man right 0.7 dance 0.13,0.93
+    issen do 0 60 sheet07-05-swimmer-woman right 0.7 cheer 0.38,0.93
+    issen do 60 120 sheet07-05-swimmer-woman right 0.7 wave 0.38,0.93
+    issen do 0 60 sheet07-08-broad-hips-woman right 0.7 talk 0.63,0.93
+    issen do 60 120 sheet07-08-broad-hips-woman right 0.7 cheer 0.63,0.93
+    issen do 0 60 sheet07-04-small-girl right 0.6 jump 0.86,0.93
+    issen do 60 120 sheet07-04-small-girl right 0.6 dance 0.86,0.93

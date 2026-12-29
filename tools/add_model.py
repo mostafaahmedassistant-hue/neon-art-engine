@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Add a character to the engine from one picture.
 
-  python3 tools/add_model.py hero.png my-hero --body slim [--joints joints.json] [--keep-background]
+  python3 tools/add_model.py hero.png my-hero --body slim [--style red] [--joints joints.json] [--keep-background]
 
 Needs: Pillow, numpy. A picture with a background also needs: pip install "rembg[cpu]"
 Writes assets2d/models/<name>/ and <name>-joints.png (the joints drawn on the picture, to check them).
@@ -44,7 +44,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("picture"); ap.add_argument("name")
     ap.add_argument("--body", default="slim", choices=BODIES)
-    ap.add_argument("--joints"); ap.add_argument("--keep-background", action="store_true")
+    ap.add_argument("--joints")
+    ap.add_argument("--style", help="redraw in the neon style in this colour")
+    ap.add_argument("--keep-background", action="store_true")
     ap.add_argument("--models", default=os.path.join(os.path.dirname(__file__), "..", "assets2d", "models"))
     a = ap.parse_args()
     if a.name != os.path.basename(a.name) or a.name in ("", ".", ".."):
@@ -63,6 +65,10 @@ def main():
     s = 900 / im.height
     im = im.resize((max(1, round(im.width * s)), 900), Image.LANCZOS)
     al = np.array(im)[..., 3]
+    if a.style:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        from stylize import stylize
+        im = stylize(im, a.style)
     if a.joints:
         raw = json.load(open(a.joints))
         # joints.html gives fractions of the whole picture

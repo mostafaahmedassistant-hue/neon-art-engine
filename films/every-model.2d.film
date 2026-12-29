@@ -1,0 +1,64 @@
+scene 2d
+size 900 500
+fps 24
+
+shot 0 270 dutch-push-in 24 35 0.0 11.00 1.0 ""
+    bg issen_arena
+    issen do 0 30 sheet04-01-thin-tall right 0.6 wave 0.08,0.93
+    issen do 0 30 sheet04-02-fat right 0.6 wave 0.22,0.93
+    issen do 0 30 sheet04-03-muscular-tall right 0.6 wave 0.36,0.93
+    issen do 0 30 sheet04-04-child right 0.6 wave 0.50,0.93
+    issen do 0 30 sheet04-05-slim-woman right 0.6 wave 0.64,0.93
+    issen do 0 30 sheet04-06-curvy-woman right 0.6 wave 0.78,0.93
+    issen do 0 30 sheet04-07-elder-hunched right 0.6 wave 0.92,0.93
+    issen do 30 60 sheet04-08-stocky-muscular right 0.6 walk 0.08,0.93
+    issen do 30 60 sheet05-01-pregnant right 0.6 walk 0.22,0.93
+    issen do 30 60 sheet05-02-wheelchair right 0.6 walk 0.36,0.93
+    issen do 30 60 sheet05-03-tall-dress right 0.6 walk 0.50,0.93
+    issen do 30 60 sheet05-04-short-fat right 0.6 walk 0.64,0.93
+    issen do 30 60 sheet05-05-runner right 0.6 walk 0.78,0.93
+    issen do 30 60 sheet05-06-average-man right 0.6 walk 0.92,0.93
+    issen do 60 90 sheet05-07-backpack-girl right 0.6 attack 0.08,0.93
+    issen do 60 90 sheet05-08-muscular right 0.6 attack 0.22,0.93
+    issen do 60 90 sheet05-09-hunched-belly right 0.6 attack 0.36,0.93
+    issen do 60 90 sheet05-10-toddler right 0.6 attack 0.50,0.93
+    issen do 60 90 sheet06-01-sumo right 0.6 attack 0.64,0.93
+    issen do 60 90 sheet06-02-ballerina right 0.6 attack 0.78,0.93
+    issen do 60 90 sheet06-03-basketball-tall right 0.6 attack 0.92,0.93
+    issen do 90 120 sheet06-04-grandmother right 0.6 dance 0.08,0.93
+    issen do 90 120 sheet06-05-bodybuilder-woman right 0.6 dance 0.22,0.93
+    issen do 90 120 sheet06-06-slouch-teen right 0.6 dance 0.36,0.93
+    issen do 90 120 sheet06-07-crutches right 0.6 dance 0.50,0.93
+    issen do 90 120 sheet06-08-robe-woman right 0.6 dance 0.64,0.93
+    issen do 90 120 sheet06-09-dwarf right 0.6 dance 0.78,0.93
+    issen do 90 120 sheet06-10-big-round-head right 0.6 dance 0.92,0.93
+    issen do 120 150 sheet07-01-boxer right 0.6 cheer 0.08,0.93
+    issen do 120 150 sheet07-02-thin-old-cane right 0.6 cheer 0.22,0.93
+    issen do 120 150 sheet07-03-fat-tall right 0.6 cheer 0.36,0.93
+    issen do 120 150 sheet07-04-small-girl right 0.6 cheer 0.50,0.93
+    issen do 120 150 sheet07-05-swimmer-woman right 0.6 cheer 0.64,0.93
+    issen do 120 150 sheet07-06-prosthetic-man right 0.6 cheer 0.78,0.93
+    issen do 120 150 sheet07-07-short-fat-round right 0.6 cheer 0.92,0.93
+    issen do 150 180 sheet07-08-broad-hips-woman right 0.6 talk 0.08,0.93
+    issen do 150 180 sheet07-09-lanky-man right 0.6 talk 0.22,0.93
+    issen do 150 180 sheet07-10-baby-crawling right 0.6 talk 0.36,0.93
+    issen do 150 180 sheet08-01-chef right 0.6 talk 0.50,0.93
+    issen do 150 180 sheet08-02-doctor right 0.6 talk 0.64,0.93
+    issen do 150 180 sheet08-03-farmer right 0.6 talk 0.78,0.93
+    issen do 150 180 sheet08-04-bride right 0.6 talk 0.92,0.93
+    issen do 180 210 sheet08-05-soldier right 0.6 run 0.08,0.93
+    issen do 180 210 sheet08-06-monk right 0.6 run 0.22,0.93
+    issen do 180 210 sheet08-07-clown right 0.6 run 0.36,0.93
+    issen do 180 210 sheet08-08-astronaut right 0.6 run 0.50,0.93
+    issen do 180 210 sheet08-09-witch right 0.6 run 0.64,0.93
+    issen do 180 210 sheet08-10-king right 0.6 run 0.78,0.93
+    issen do 180 210 sheet09-01-pirate right 0.6 run 0.92,0.93
+    issen do 210 240 sheet09-02-dancer right 0.6 jump 0.08,0.93
+    issen do 210 240 sheet09-03-ball-man right 0.6 jump 0.22,0.93
+    issen do 210 240 sheet09-04-twins right 0.6 jump 0.36,0.93
+    issen do 210 240 sheet09-05-giant right 0.6 jump 0.50,0.93
+    issen do 210 240 sheet09-06-tiny-woman right 0.6 jump 0.64,0.93
+    issen do 210 240 sheet09-07-suit-man right 0.6 jump 0.78,0.93
+    issen do 210 240 sheet09-08-suit-woman right 0.6 jump 0.92,0.93
+    issen do 240 270 sheet09-09-walker-elder right 0.6 wave 0.08,0.93
+    issen do 240 270 sheet09-10-skateboard-youth right 0.6 wave 0.22,0.93

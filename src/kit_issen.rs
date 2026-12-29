@@ -323,6 +323,7 @@ fn finale(w: usize, ht: usize, t: f32) -> Vec<u8> {
 const POSES: [(&str, Pose); 9] = [("guard", GUARD), ("charge", CHARGE), ("thrust", THRUST), ("ready", READY), ("run", RUN_A), ("cut", CUT), ("down", DOWN), ("hurt", HURT), ("kneel", KNEEL)];
 
 pub enum Fx {
+    Neon { r: (usize, usize), sheet: std::sync::Arc<Sheet>, p: (f32, f32), size: f32, col: C, flip: bool },
     Aura { r: (usize, usize), p: (f32, f32), col: C },
     Beam { r: (usize, usize), a: (f32, f32), b: (f32, f32), col: C },
     Clash { r: (usize, usize), p: (f32, f32) },
@@ -346,7 +347,7 @@ pub fn read_fx(path: &str) -> Result<Vec<Fx>, String> {
         let at = format!("{path}:{}", n + 1);
         let num = |i: usize| t.get(i).and_then(|v| v.parse::<f32>().ok()).ok_or(format!("{at}: missing or bad number in field {i}"));
         let int = |i: usize| num(i).map(|v| v as usize);
-        let col = |i: usize| match t.get(i).copied() { Some("blue") => Ok(BLUE), Some("red") => Ok(RED), Some("gold") => Ok([1.0, 0.65, 0.08]), Some("green") => Ok([0.1, 0.9, 0.35]), Some("purple") => Ok([0.6, 0.15, 1.0]), o => Err(format!("{at}: colour {o:?} (blue, red, gold, green, purple)")) };
+        let col = |i: usize| match t.get(i).copied() { Some("blue") => Ok(BLUE), Some("red") => Ok(RED), Some("gold") => Ok([1.0, 0.65, 0.08]), Some("green") => Ok([0.1, 0.9, 0.35]), Some("purple") => Ok([0.6, 0.15, 1.0]), Some("pink") => Ok([1.0, 0.12, 0.62]), Some("teal") => Ok([0.05, 0.85, 0.8]), Some("white") => Ok([0.75, 0.82, 1.0]), o => Err(format!("{at}: colour {o:?} (blue, red, gold, green, purple, pink, teal, white)")) };
         out.push(match t.get(1).copied() {
             Some("aura") => Fx::Aura { r: (int(2)?, int(3)?), p: (num(4)?, num(5)?), col: col(6)? },
             Some("beam") => Fx::Beam { r: (int(2)?, int(3)?), a: (num(4)?, num(5)?), b: (num(6)?, num(7)?), col: col(8)? },
@@ -354,6 +355,13 @@ pub fn read_fx(path: &str) -> Result<Vec<Fx>, String> {
             Some("ball") => Fx::Ball { r: (int(2)?, int(3)?), p: (num(4)?, num(5)?), col: col(6)? },
             Some("slash") => Fx::Slash { f: int(2)?, a: (num(3)?, num(4)?), b: (num(5)?, num(6)?), col: col(7)? },
             Some("flash") => Fx::Flash { f: int(2)? },
+            Some("fx") => {
+                // issen fx <f0> <f1> <name> <x>,<y> <size> <colour> [left]
+                let name = t.get(4).ok_or(format!("{at}: fx wants an effect name"))?;
+                let (x, y) = t.get(5).and_then(|v| v.split_once(',')).and_then(|(x, y)| Some((x.parse().ok()?, y.parse().ok()?))).ok_or(format!("{at}: field 5 is not <x>,<y>"))?;
+                let sheet = load_sheet(name).map_err(|e| format!("{at}: {e}"))?;
+                Fx::Neon { r: (int(2)?, int(3)?), sheet, p: (x, y), size: num(6)?, col: col(7)?, flip: t.get(8) == Some(&"left") }
+            }
             Some("do") => {
                 // issen do <f0> <f1> <model> <right|left> <height> <movement> <x>,<y> [<x2>,<y2>]
                 let name = t.get(4).ok_or(format!("{at}: do wants a model folder name"))?.to_string();
@@ -451,6 +459,10 @@ pub fn apply(list: &[Fx], blades: &[Blade], rgb: &mut [u8], w: usize, ht: usize,
     let tick = (f / 2) as u32;
     for e in list {
         match e {
+            Fx::Neon { r, sheet, p, size, col, flip } if live(r) => {
+                let u = (f - r.0) as f32 / (r.1 - r.0).max(1) as f32;
+                draw_sheet(&mut im.px, w, ht, sheet, u, (p.0 * w as f32 - dx, p.1 * ht as f32 - dy), size * ht as f32, *col, *flip);
+            }
             Fx::Aura { r, p, col } if live(r) => {
                 let c = world(*p); let grow = sm(0.0, 1.0, (f - r.0) as f32 / fps);
                 for i in 0..16u32 { let s = i + (f as u32 / 3) * 40 + (p.0 * 977.0) as u32;
@@ -502,7 +514,22 @@ pub fn apply(list: &[Fx], blades: &[Blade], rgb: &mut [u8], w: usize, ht: usize,
                 // the same movement should not run in step for every model
                 let off = name.bytes().fold(0u32, |s, c| s.wrapping_mul(31).wrapping_add(c as u32)) % 97;
                 let t_local = (f - r.0) as f32 / fps + if what == "bow" { 0.0 } else { off as f32 * 0.02 };
-                let (j, lift, turn, mut eyes, mouth) = movement(what, &model.body, t_local);
+                // a travelling move advances the clip by distance, so the planted foot stays put
+                let d = travelled(*a, *b, u, *scale, w as f32, ht as f32);
+                // one move, or a chain of them (`walk:48+wave:24`); a single move is one
+                // segment with no crossfade, so today's films draw exactly as they did
+                let span = (r.1 - r.0).max(1) as usize;
+                let chain = Chain::parse(what, span).unwrap_or_else(|| Chain {
+                    segs: vec![Segment { name: what.clone(), frames: span }], total: span, blend: 8,
+                });
+                let mut beat = chain.at((f - r.0) as usize);
+                // the same movement should not run in step for every model: keep the per-model
+                // offset the clock path carried, now applied to the beat's own time
+                beat.t += if what == "bow" { 0.0 } else { off as f32 * 0.02 };
+                if let Some((pi, pt, wgt)) = beat.prev {
+                    beat.prev = Some((pi, pt + if what == "bow" { 0.0 } else { off as f32 * 0.02 }, wgt));
+                }
+                let (j, lift, turn, mut eyes, mouth) = movement_chain(&chain, &beat, &model.body, d, model.reach[3]);
                 if (f + off as usize) % 70 < 3 { eyes = "eye_closed"; }
                 let tall = scale * ht as f32;
                 let p = ((a.0 + (b.0 - a.0) * u) * w as f32 - dx, (a.1 + (b.1 - a.1) * u) * ht as f32 - dy - lift * tall);
@@ -681,6 +708,20 @@ fn seg_dist(p: (f32, f32), a: (f32, f32), c: (f32, f32)) -> f32 {
     ((p.0 - a.0 - dx * u).powi(2) + (p.1 - a.1 - dy * u).powi(2)).sqrt()
 }
 
+fn shrink(m: &[bool], w: usize, h: usize, r: usize) -> Vec<bool> {
+    let inv: Vec<bool> = m.iter().map(|v| !v).collect();
+    grow(&inv, w, h, r).iter().map(|v| !v).collect()
+}
+
+/// A square dilation, one axis at a time.
+fn grow(m: &[bool], w: usize, h: usize, r: usize) -> Vec<bool> {
+    let mut a = vec![false; w * h];
+    for y in 0..h { for x in 0..w { if m[y * w + x] { for k in x.saturating_sub(r)..(x + r + 1).min(w) { a[y * w + k] = true; } } } }
+    let mut b = vec![false; w * h];
+    for y in 0..h { for x in 0..w { if a[y * w + x] { for k in y.saturating_sub(r)..(y + r + 1).min(h) { b[k * w + x] = true; } } } }
+    b
+}
+
 /// bones: 0 torso, 1 head, 2/3 upper arms (left, right), 4/5 forearms, 6/7 thighs, 8/9 shins
 fn build_skin(dir: &std::path::Path, v: &serde_json::Value, w: f32, h: f32, body: &str, wear: &[Wear]) -> Option<Skin> {
     let mut img = spr(&dir.join("body.png")).ok()?;
@@ -694,13 +735,15 @@ fn build_skin(dir: &std::path::Path, v: &serde_json::Value, w: f32, h: f32, body
     let mut bones: Vec<(usize, (f32, f32), (f32, f32), f32)> = vec![(0, neck, hips, (shoulders * 0.45).max(h * 0.05))];
     if body != "twins" { bones.push((1, neck, (neck.0, neck.1 - h * 0.11), h * 0.055)); }
     let limbs = !matches!(body, "twins" | "seated" | "crawl" | "support");
-    if limbs {
+    // a redrawn model carries its trunk and arms as separate pictures: nothing has to be cut
+    let layered = v["layered"] == true;
+    if limbs || layered {
         for (i, side) in ["left", "right"].iter().enumerate() {
             if let (Some(s), Some(e), Some(wr)) = (piv(&format!("upper_arm_{side}")), piv(&format!("forearm_{side}")), piv(&format!("hand_{side}"))) {
                 bones.push((2 + i, s, e, h * 0.022));
                 bones.push((4 + i, e, (wr.0 + (wr.0 - e.0) * 0.5, wr.1 + (wr.1 - e.1) * 0.5), h * 0.022));
             }
-            if body != "robe" {
+            if limbs && body != "robe" {
                 if let (Some(hp), Some(k), Some(a)) = (piv(&format!("thigh_{side}")), piv(&format!("shin_{side}")), piv(&format!("foot_{side}"))) {
                     bones.push((6 + i, hp, k, h * 0.032));
                     bones.push((8 + i, k, (a.0, a.1 + h * 0.05), h * 0.030));
@@ -708,6 +751,7 @@ fn build_skin(dir: &std::path::Path, v: &serde_json::Value, w: f32, h: f32, body
             }
         }
     }
+    let ready: Vec<Spr> = if layered && wear.is_empty() { ["trunk", "arm_left", "arm_right"].iter().filter_map(|n| spr(&dir.join(format!("{n}.png"))).ok()).collect() } else { Vec::new() };
     let skirt = wear.iter().any(|g| matches!(g.kind, "dress" | "robe"));
     if !wear.is_empty() {
         if skirt { img = widen(img, (shoulders * 0.4) as usize); }
@@ -721,21 +765,35 @@ fn build_skin(dir: &std::path::Path, v: &serde_json::Value, w: f32, h: f32, body
     // "arms": "joined" — the drawing's arms lie against the body, so cutting them out would tear it;
     // they stay one piece with the trunk and only sway.
     let joined = v["arms"] == "joined";
-    for side in if joined { &[][..] } else { &[2usize, 3][..] }.iter().copied() {
+    let mut ready = ready.into_iter();
+    let separate = ready.len() == 3;
+    if separate {
+        trunk = ready.next().unwrap();
+        for (side, arm) in [2usize, 3].into_iter().zip(ready) {
+            arms.push((arm, bones.iter().filter(|b| b.0 == side || b.0 == side + 2).cloned().collect::<Vec<Bone>>()));
+        }
+        erased = vec![false; trunk.px.len()];
+    }
+    for side in if joined || separate { &[][..] } else { &[2usize, 3][..] }.iter().copied() {
         let own: Vec<Bone> = bones.iter().filter(|b| b.0 == side || b.0 == side + 2).cloned().collect();
         if own.is_empty() { continue; }
         let mut arm = Spr { px: vec![[0; 4]; img.px.len()], w: img.w, h: img.h, off: img.off, bbox: img.bbox };
         let top = own.iter().map(|b| b.1 .1).fold(f32::MAX, f32::min);
-        let radius = arm_radius(&img, own[own.len() - 1].1, own[own.len() - 1].2, h);
+        let radius = arm_radius(&img, own[own.len() - 1].1, own[own.len() - 1].2, h) * if v["arms"] == "free" { 1.3 } else { 1.0 };
         for y in 0..img.h { for x in 0..img.w {
             let p = (x as f32 + img.off.0 as f32, y as f32 + img.off.1 as f32);
             let near = own.iter().any(|b| seg_dist(p, b.1, b.2) < radius);
             // single-copy: arm-owned pixels subtracted from trunk everywhere, no core exemption (ghost hands)
             let fb = own[own.len() - 1];
             let wrist = (fb.1.0 + (fb.2.0 - fb.1.0) * 0.67, fb.1.1 + (fb.2.1 - fb.1.1) * 0.67);
-            let near_hand = ((p.0 - wrist.0).powi(2) + (p.1 - wrist.1).powi(2)).sqrt() < h * 0.062;
+            let near_hand = ((p.0 - wrist.0).powi(2) + (p.1 - wrist.1).powi(2)).sqrt() < h * 0.038;
             let _ = core;
-            if (near || near_hand) && p.1 > top - h * 0.012 {
+            // everything on the far side of the arm from the body belongs to the arm: thick arms
+            // are wider than the capsule and would otherwise leave their outline behind
+            let out = (own[0].1 .0 - neck.0).signum();
+            let outer = v["arms"] == "free" && own.iter().any(|b| seg_dist(p, b.1, b.2) < radius * 2.4 && (p.0 - (b.1 .0 + b.2 .0) * 0.5) * out > 0.0)
+                && p.1 > top + h * 0.03;
+            if (near || near_hand || outer) && p.1 > top - h * 0.012 {
                 arm.px[y * img.w + x] = img.px[y * img.w + x];
                 // a round cap stays on the trunk so the shoulder never opens when the arm lifts
                 let cap = own.iter().any(|b| b.0 == side && ((p.0 - b.1 .0).powi(2) + (p.1 - b.1 .1).powi(2)).sqrt() < h * 0.048);
@@ -743,6 +801,45 @@ fn build_skin(dir: &std::path::Path, v: &serde_json::Value, w: f32, h: f32, body
             }
         } }
         arms.push((arm, own));
+    }
+    // Thin strips and crumbs of an arm's outline that the cut missed would hang in the air
+    // when the arm lifts: whatever is left thin (or cut off) beside a hole goes with that arm.
+    if !arms.is_empty() && !separate {
+        let (tw, th) = (trunk.w, trunk.h);
+        let solid: Vec<bool> = trunk.px.iter().map(|p| p[3] > 4).collect();
+        let r = ((h * 0.008) as usize).max(2);
+        let opened = grow(&shrink(&solid, tw, th, r), tw, th, r + 1);
+        let near_hole = grow(&erased, tw, th, ((h * 0.022) as usize).max(4));
+        let mut label = vec![0u32; tw * th];
+        let (mut best, mut best_n, mut id) = (0u32, 0usize, 0u32);
+        for start in 0..tw * th {
+            if !solid[start] || label[start] != 0 { continue; }
+            id += 1;
+            let mut stack = vec![start];
+            label[start] = id;
+            let mut n = 0;
+            while let Some(i) = stack.pop() {
+                n += 1;
+                let (x, y) = (i % tw, i / tw);
+                for j in [(x > 0).then(|| i - 1), (x + 1 < tw).then(|| i + 1), (y > 0).then(|| i - tw), (y + 1 < th).then(|| i + tw)].into_iter().flatten() {
+                    if solid[j] && label[j] == 0 { label[j] = id; stack.push(j); }
+                }
+            }
+            if n > best_n { best = id; best_n = n; }
+        }
+        for i in 0..tw * th {
+            if !solid[i] { continue; }
+            let y = (i / tw) as f32 + trunk.off.1 as f32;
+            if y < neck.1 || y > hips.1 + h * 0.2 { continue; }
+            if !(label[i] != best || (near_hole[i] && !opened[i])) { continue; }
+            let x = (i % tw) as f32 + trunk.off.0 as f32;
+            let side = if x < neck.0 { 2 } else { 3 };
+            if let Some(a) = arms.iter_mut().find(|a| a.1[0].0 == side) {
+                a.0.px[i] = trunk.px[i];
+                trunk.px[i] = [0; 4];
+                erased[i] = true;
+            }
+        }
     }
     // Fill the hole each cut-out arm leaves in the trunk with the nearest surviving
     // trunk colour, so lifting an arm never opens a transparent wedge in the body.
@@ -765,13 +862,26 @@ fn build_skin(dir: &std::path::Path, v: &serde_json::Value, w: f32, h: f32, body
             let (x, y) = (i % tw, i / tw);
             for j in [x.checked_sub(1).map(|_| i - 1), if x + 1 < tw { Some(i + 1) } else { None },
                       y.checked_sub(1).map(|_| i - tw), if y + 1 < th { Some(i + tw) } else { None }].into_iter().flatten() {
-                if erased[j] && !filled[j] { trunk.px[j] = trunk.px[i]; filled[j] = true; frontier.push_back(j); }
+                let x = (j % tw) as f32 + trunk.off.0 as f32;
+                if erased[j] && !filled[j] && (x - neck.0).abs() < shoulders * 0.42 { trunk.px[j] = trunk.px[i]; filled[j] = true; frontier.push_back(j); }
             }
         }
     }
     let rest: Vec<Bone> = bones.iter().filter(|b| joined || !(2..6).contains(&b.0)).cloned().collect();
     let mut layers = vec![mesh(trunk, &rest)];
     for (arm, own) in arms { layers.push(mesh(arm, &own)); }
+    // below the hips the legs own the picture: a leaning trunk must not drag the feet sideways
+    if limbs && body != "robe" && !skirt {
+        let top = &mut layers[0];
+        for (p, wt) in top.pts.iter().zip(top.weight.iter_mut()) {
+            let u = sm(hips.1, hips.1 + h * 0.12, p.1);
+            let legs: f32 = wt[6..10].iter().sum();
+            if u <= 0.0 || legs <= 0.0 { continue; }
+            let moved = wt[0] * u;
+            wt[0] -= moved;
+            for b in 6..10 { wt[b] += moved * wt[b] / legs; }
+        }
+    }
     // a skirt hangs from the hips more than it follows each leg
     if skirt {
         let top = &mut layers[0];
@@ -809,6 +919,7 @@ fn arm_radius(img: &Spr, a: (f32, f32), c: (f32, f32), h: f32) -> f32 {
 }
 
 fn mesh(img: Spr, bones: &[Bone]) -> Layer {
+    let joined_to_trunk = bones.iter().any(|b| b.0 == 0);
     const STEP: f32 = 7.0;
     let (ox, oy) = (img.off.0 as f32, img.off.1 as f32);
     let (nx, ny) = ((img.w as f32 / STEP).ceil() as usize, (img.h as f32 / STEP).ceil() as usize);
@@ -821,7 +932,7 @@ fn mesh(img: Spr, bones: &[Bone]) -> Layer {
             let u = (((p.0 - a.0) * dx + (p.1 - a.1) * dy) / (dx * dx + dy * dy).max(1.0)).clamp(0.0, 1.0);
             let d = ((p.0 - a.0 - dx * u).powi(2) + (p.1 - a.1 - dy * u).powi(2)).sqrt() / r;
             wt[b] += 1.0 / (d.powi(6) + 0.02);
-        wt[0] += 0.35; // cloth anchor
+        if joined_to_trunk { wt[0] += 0.35; } // cloth anchor; a loose arm must not be tied to the trunk
         }
         let sum: f32 = wt.iter().sum();
         for x in wt.iter_mut() { *x /= sum.max(1e-9); }
@@ -920,18 +1031,57 @@ fn manner(body: &str) -> (f32, f32, f32, f32, f32) {
 
 pub const MOVES: [&str; 11] = ["idle", "walk", "run", "jump", "wave", "talk", "bow", "cheer", "sad", "attack", "dance"];
 
+/// One recorded clip: the two views, and, for a locomotion clip, the two numbers that let
+/// the engine play it by distance instead of by the clock. Both are optional so a clip
+/// written before 29 Dec 2026 parses unchanged and plays exactly as it does today.
+pub struct Clip {
+    pub front: Vec<Vec<f32>>,
+    pub side: Vec<Vec<f32>>,
+    /// Distance the character travels in one loop of the clip, in body heights.
+    pub stride: Option<f32>,
+    /// Hip height, in body heights. stride / hip is the stride in leg lengths, which is
+    /// the number the drawing should be advanced by: a planted foot only stays put if the
+    /// phase moves with the character's own leg length, not its total height.
+    pub hip: Option<f32>,
+}
+
+impl Clip {
+    fn rows(&self, body: &str) -> &Vec<Vec<f32>> { if body == "fighter" { &self.side } else { &self.front } }
+}
+
 /// Recorded human movement (CMU motion capture), turned into joint angles by tools/bvh2d.py.
-fn recorded(name: &str) -> Option<&'static [Vec<Vec<f32>>; 2]> {
-    static CLIPS: std::sync::OnceLock<std::collections::HashMap<&'static str, [Vec<Vec<f32>>; 2]>> = std::sync::OnceLock::new();
+fn recorded(name: &str) -> Option<&'static Clip> {
+    static CLIPS: std::sync::OnceLock<std::collections::HashMap<&'static str, Clip>> = std::sync::OnceLock::new();
     CLIPS.get_or_init(|| {
         [("walk", include_str!("../assets2d/motions/walk.json")), ("run", include_str!("../assets2d/motions/run.json")),
          ("jump", include_str!("../assets2d/motions/jump.json")), ("wave", include_str!("../assets2d/motions/wave.json")),
-         ("attack", include_str!("../assets2d/motions/attack.json")), ("dance", include_str!("../assets2d/motions/dance.json"))]
+         ("attack", include_str!("../assets2d/motions/attack.json")), ("dance", include_str!("../assets2d/motions/dance.json")),
+         // motion pack batch 1 (29 Dec 2026): 14 CMU clips, each carrying its own stride and hip
+         // so a locomotion clip can play by distance. Embedded like the six above, so a new clip
+         // still costs a rebuild; a clip pack read at run time is the later change. A clip is only
+         // reachable once its name is in MOVES, which is also what the film line is validated
+         // against, so adding a name there widens the grammar a film may use.
+         ("idle-111-28", include_str!("../assets2d/motions/idle-111-28.json")),
+         ("idle-140-06", include_str!("../assets2d/motions/idle-140-06.json")),
+         ("idle-77-02", include_str!("../assets2d/motions/idle-77-02.json")),
+         ("run-09-01", include_str!("../assets2d/motions/run-09-01.json")),
+         ("run-09-05", include_str!("../assets2d/motions/run-09-05.json")),
+         ("run-09-08", include_str!("../assets2d/motions/run-09-08.json")),
+         ("turn-run-left-16-51", include_str!("../assets2d/motions/turn-run-left-16-51.json")),
+         ("turn-walk-left-16-17", include_str!("../assets2d/motions/turn-walk-left-16-17.json")),
+         ("turn-walk-right-16-19", include_str!("../assets2d/motions/turn-walk-right-16-19.json")),
+         ("walk-02-01", include_str!("../assets2d/motions/walk-02-01.json")),
+         ("walk-07-01", include_str!("../assets2d/motions/walk-07-01.json")),
+         ("walk-08-01", include_str!("../assets2d/motions/walk-08-01.json")),
+         ("walk-slow-08-04", include_str!("../assets2d/motions/walk-slow-08-04.json")),
+         ("walk-stride-08-07", include_str!("../assets2d/motions/walk-stride-08-07.json"))]
             .into_iter().map(|(n, text)| {
                 let v: serde_json::Value = serde_json::from_str(text).expect("motion clip");
                 let view = |k: &str| v[k].as_array().expect("motion view").iter()
                     .map(|r| r.as_array().expect("motion row").iter().map(|x| x.as_f64().unwrap_or(0.0) as f32).collect()).collect();
-                (n, [view("front"), view("side")])
+                // absent or zero means "no stride": play it by the clock, as before
+                let num = |k: &str| v[k].as_f64().map(|x| x as f32).filter(|x| *x > 0.0);
+                (n, Clip { front: view("front"), side: view("side"), stride: num("stride"), hip: num("hip") })
             }).collect()
     }).get(name)
 }
@@ -939,8 +1089,16 @@ fn recorded(name: &str) -> Option<&'static [Vec<Vec<f32>>; 2]> {
 /// A movement at time `t`, with the loose ends trailing the body as they do in drawn animation:
 /// forearms arrive a moment after the upper arms, and the head settles after the trunk.
 fn movement(name: &str, body: &str, t: f32) -> ([f32; 11], f32, f32, &'static str, &'static str) {
-    let mut now = posed(name, body, t);
-    let late = posed(name, body, (t - 0.085).max(0.0));
+    movement_at(name, body, t, None, 1.0)
+}
+
+/// The same, but with how far the character has travelled along the shot's path, in body
+/// heights, and the model's own leg scale (`motion[3]`). A clip that carries a stride is
+/// then advanced by distance, so the planted foot stays planted at any walking speed; a
+/// clip without one, or a shot that does not travel, keeps the clock exactly as before.
+fn movement_at(name: &str, body: &str, t: f32, travelled: Option<f32>, legs: f32) -> ([f32; 11], f32, f32, &'static str, &'static str) {
+    let mut now = posed(name, body, t, travelled, legs);
+    let late = posed(name, body, (t - 0.085).max(0.0), travelled, legs);
     now.0[3] = late.0[3];
     now.0[5] = late.0[5];
     now.0[1] += (late.0[0] - now.0[0]) * 0.8;
@@ -948,22 +1106,128 @@ fn movement(name: &str, body: &str, t: f32) -> ([f32; 11], f32, f32, &'static st
 }
 
 /// The recorded clip where there is one, fitted to this kind of body; the drawn-by-hand movement otherwise.
-fn posed(name: &str, body: &str, t: f32) -> ([f32; 11], f32, f32, &'static str, &'static str) {
+fn posed(name: &str, body: &str, t: f32, travelled: Option<f32>, legs: f32) -> ([f32; 11], f32, f32, &'static str, &'static str) {
     let mut out = keyed(name, body, t);
     let Some(clip) = recorded(name) else { return out; };
     let (speed, amp, bounce, _, stoop) = manner(body);
-    let rows = &clip[if body == "fighter" { 1 } else { 0 }];
-    let x = t * 24.0 * (speed / 1.1);
+    let size = if matches!(name, "walk" | "run") { amp.min(1.15) } else { amp.min(1.0) };
+    let rows = clip.rows(body);
+    // The foot's travel depends on how far the legs swing, so a stride that will be used to
+    // drive the phase has to carry the same scale the angles are about to be multiplied by.
+    // Without this a "heavy" body (amp 0.7) would slide by thirty percent of its stride.
+    let stride = clip.stride.map(|s| s * size * legs);
+    let x = match (stride, travelled) {
+        (Some(stride), Some(d)) if stride > 1e-5 && d > 0.0 => d / stride * rows.len() as f32,
+        _ => t * 24.0 * (speed / 1.1),
+    };
     let (i, f) = (x as usize % rows.len(), x.fract());
     let next = (i + 1) % rows.len();
     let at = |k: usize| rows[i][k] * (1.0 - f) + rows[next][k] * f;
-    let size = if matches!(name, "walk" | "run") { amp.min(1.15) } else { amp.min(1.0) };
     for k in 0..10 { out.0[k] = at(k) * size; }
     out.0[0] += stoop;
     // planted feet already give the rise and fall of a step; only leaving the floor needs a lift
     out.1 = match name { "jump" | "run" | "dance" => at(11).max(0.0) * bounce.min(1.3), _ => 0.0 };
     if matches!(body, "seated" | "support" | "crawl") { out.1 = out.1.clamp(-0.01, 0.004); }
     out
+}
+
+/// How far along a move's path the character is, in body heights, for `posed`. `None` when
+/// the shot does not travel: an in-place gesture, or a line with one point. `u` is the
+/// fraction of the move that has elapsed, `tall` the drawn height of the character.
+/// `tall` is the character's drawn height as a fraction of the frame, `w`/`h` the frame in
+/// pixels, so the distance comes out in the unit the clip's `stride` is in: body heights,
+/// measured on the projected axis the joint angles are measured on.
+///
+/// Do NOT go back to putting the two fractions in one Euclidean distance without converting
+/// them: at 720x1280 that treats 0.1 of the width (72 px) as equal to 0.1 of the height
+/// (128 px), so a horizontal walk advanced about 0.56x too slowly and the planted foot slid
+/// forward, which is the defect this change exists to remove.
+pub fn travelled(p0: (f32, f32), p1: (f32, f32), u: f32, tall: f32, w: f32, h: f32) -> Option<f32> {
+    let dx = (p1.0 - p0.0) * w;
+    let dy = (p1.1 - p0.1) * h;
+    let d = ((dx * dx + dy * dy) as f64).sqrt() as f32 * u / (tall * h).max(1.0);
+    if d > 1e-4 { Some(d) } else { None }
+}
+
+// ===== blending: one move, or several chained on one line (2026-12-29) =========
+// A shot that changes movement now crossfades instead of popping, and one film line can
+// carry a sequence of moves. A single move with no chain behaves exactly as it does today:
+// segment 0, local t = frame/24, no crossfade, so nothing that renders now changes.
+
+pub struct Segment { pub name: String, pub frames: usize }
+
+/// A shot's movement. `walk` is one segment; `walk:48+wave:24` is two, chained.
+pub struct Chain { pub segs: Vec<Segment>, pub total: usize, pub blend: usize }
+
+/// Where a frame lands in a chain, and, inside a crossfade, the segment it is coming from.
+pub struct Beat { pub seg: usize, pub t: f32, pub prev: Option<(usize, f32, f32)> }
+
+impl Chain {
+    /// `spec` is the film line's move argument. Each segment may carry its length in frames
+    /// (`name:frames`); segments without one share what is left over. Returns None for an
+    /// unknown move name, which the caller refuses with the message it uses today.
+    pub fn parse(spec: &str, frames: usize) -> Option<Chain> {
+        let mut segs: Vec<Segment> = Vec::new();
+        let (mut fixed, mut open) = (0usize, 0usize);
+        for part in spec.split('+') {
+            let part = part.trim();
+            let (name, n) = match part.split_once(':') {
+                Some((a, b)) => (a.trim(), Some(b.trim().parse::<usize>().ok()?)),
+                None => (part, None),
+            };
+            if !MOVES.contains(&name) { return None; }
+            segs.push(Segment { name: name.to_string(), frames: n.unwrap_or(0) });
+            match n { Some(n) if n > 0 => fixed += n, _ => open += 1 }
+        }
+        if segs.is_empty() || fixed > frames.max(1) { return None; }
+        let left = frames.saturating_sub(fixed);
+        for s in segs.iter_mut() {
+            if s.frames == 0 { s.frames = if open > 0 { (left / open).max(1) } else { 1 }; }
+        }
+        // the last segment takes the remainder, so the chain covers the shot exactly
+        let used: usize = segs.iter().map(|s| s.frames).sum();
+        if used < frames { if let Some(last) = segs.last_mut() { last.frames += frames - used; } }
+        let total = segs.iter().map(|s| s.frames).sum();
+        Some(Chain { segs, total, blend: 8 })
+    }
+
+    pub fn at(&self, frame: usize) -> Beat {
+        let f = frame.min(self.total.saturating_sub(1));
+        let mut acc = 0usize;
+        for (i, s) in self.segs.iter().enumerate() {
+            let last = i + 1 == self.segs.len();
+            if f < acc + s.frames || last {
+                let local = f.saturating_sub(acc);
+                // a short segment cannot afford a long fade; two frames minimum
+                let b = self.blend.min(s.frames / 3).max(2);
+                let prev = if i > 0 && local < b {
+                    let p = &self.segs[i - 1];
+                    // the outgoing move is held at its last frame and released over the fade
+                    Some((i - 1, (p.frames.saturating_sub(1)) as f32 / 24.0, (local as f32 + 1.0) / (b as f32 + 1.0)))
+                } else { None };
+                return Beat { seg: i, t: local as f32 / 24.0, prev };
+            }
+            acc += s.frames;
+        }
+        Beat { seg: 0, t: 0.0, prev: None }
+    }
+}
+
+fn wrap180(d: f32) -> f32 { (d + 180.0).rem_euclid(360.0) - 180.0 }
+
+/// The chain's movement at one frame. The incoming move's angles are mixed along the short
+/// way round, so a limb that is at +170 degrees and one at -170 degrees blend through 180
+/// and not back through zero; the eyes and mouth cannot be half mixed, so they switch at the
+/// midpoint of the fade, when the face is least read.
+pub fn movement_chain(ch: &Chain, beat: &Beat, body: &str, travelled: Option<f32>, legs: f32)
+    -> ([f32; 11], f32, f32, &'static str, &'static str) {
+    let now = movement_at(&ch.segs[beat.seg].name, body, beat.t, travelled, legs);
+    let Some((pi, pt, w)) = beat.prev else { return now };
+    let prev = movement_at(&ch.segs[pi].name, body, pt, travelled, legs);
+    let mut j = [0.0f32; 11];
+    for k in 0..11 { j[k] = prev.0[k] + wrap180(now.0[k] - prev.0[k]) * w; }
+    (j, prev.1 + (now.1 - prev.1) * w, prev.2 + (now.2 - prev.2) * w,
+     if w < 0.5 { prev.3 } else { now.3 }, if w < 0.5 { prev.4 } else { now.4 })
 }
 
 /// Joint angles, lift (in body heights), turn (-1..1), eyes and mouth for a named movement at time `t`.
@@ -1098,6 +1362,8 @@ fn read_model(full: &str) -> Result<std::sync::Arc<Model>, String> {
     // "reach": the same, for the ready-made movements of `issen do`
     let mut reach = [1.0f32; 4];
     if let Some(a) = v["reach"].as_array() { for (i, x) in a.iter().take(4).enumerate() { reach[i] = x.as_f64().unwrap_or(1.0) as f32; } }
+    // a front-view picture tears if its legs swing far
+    if v["arms"] == "joined" { motion[3] = motion[3].min(0.35); reach[3] = reach[3].min(0.4); }
     let body = v["body"].as_str().unwrap_or("slim").to_string();
     let mut pivots = std::collections::HashMap::new();
     for p in v["parts"].as_array().into_iter().flatten() {
@@ -1105,6 +1371,8 @@ fn read_model(full: &str) -> Result<std::sync::Arc<Model>, String> {
     }
     let skin = build_skin(&dir, &v, w, h, &body, &wear);
     let foot_of_skin = skin.as_ref().and_then(|s| s.layers.first()).map(|l| l.img.bbox.3 as f32).unwrap_or(h);
+    // a recut body.png can reach lower than the old leg parts: stand on what is actually drawn
+    if dir.join("body.png").exists() && foot_of_skin > feet + 0.04 * h { feet = foot_of_skin; }
     Ok(std::sync::Arc::new(Model { reach, pivots, body, skin, motion, w, h, parts, faces, feet: if feet > 0.0 { feet } else { foot_of_skin } }))
 }
 
@@ -1230,3 +1498,5 @@ fn actor_with(px: &mut [[f32; 3]], w: usize, ht: usize, md: &Model, motion: [f32
 }
 
 include!("wear.inc.rs");
+
+include!("fx.inc.rs");

@@ -1,0 +1,12 @@
+scene 2d
+size 900 500
+fps 24
+
+shot 0 48 dutch-push-in 24 35 0.0 11.00 1.0 ""
+    bg issen_arena
+    issen do 0 48 sheet04-01-thin-tall right 0.7 wave 0.09,0.93
+    issen do 0 48 sheet04-02-fat right 0.65 wave 0.26,0.93
+    issen do 0 48 sheet06-09-dwarf right 0.5 wave 0.43,0.93
+    issen do 0 48 sheet05-08-muscular right 0.7 wave 0.6,0.93
+    issen do 0 48 sheet09-06-tiny-woman right 0.55 wave 0.76,0.93
+    issen do 0 48 sheet07-03-fat-tall right 0.7 wave 0.91,0.93

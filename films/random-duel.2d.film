@@ -1,0 +1,23 @@
+scene 2d
+size 1280 720
+fps 24
+
+shot 0 192 dutch-push-in 24 35 0.0 11.00 1.2 ""
+    bg issen_arena
+    issen do 0 48 sheet09-05-giant+coat:blue right 0.7 walk 0.08,0.93 0.26,0.93
+    issen do 0 48 sheet05-04-short-fat+coat:red left 0.7 walk 0.92,0.93 0.74,0.93
+    issen do 48 96 sheet09-05-giant+coat:blue right 0.7 idle 0.26,0.93
+    issen do 48 96 sheet05-04-short-fat+coat:red left 0.7 idle 0.74,0.93
+    issen aura 48 96 0.26 0.62 blue
+    issen aura 48 96 0.74 0.62 red
+    issen do 96 120 sheet09-05-giant+coat:blue right 0.7 run 0.26,0.93 0.41,0.93
+    issen do 96 120 sheet05-04-short-fat+coat:red left 0.7 run 0.74,0.93 0.59,0.93
+    issen do 120 156 sheet09-05-giant+coat:blue right 0.7 attack 0.41,0.93
+    issen do 120 156 sheet05-04-short-fat+coat:red left 0.7 attack 0.59,0.93
+    issen slash 130 0.36 0.35 0.66 0.75 blue
+    issen slash 134 0.64 0.35 0.34 0.75 red
+    issen clash 132 156 0.50 0.55
+    issen flash 134
+    issen shake 132 150 14
+    issen do 156 192 sheet09-05-giant+coat:blue right 0.7 idle 0.30,0.93
+    issen do 156 192 sheet05-04-short-fat+coat:red left 0.7 idle 0.70,0.93

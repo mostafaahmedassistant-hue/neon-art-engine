@@ -28,6 +28,16 @@ for l in lines:
     elif kind == "slash":
         s += band(800, 6000) * 0.8 * np.exp(-((t - a + 0.08) / 0.06) ** 2) + band(2500, 12000) * after(a, 14) * 0.7 + np.sin(2 * np.pi * 48 * (t - a)) * after(a, 3) * 0.8
         for f, g in ((2093, .2), (3136, .12), (4186, .07)): s += np.sin(2 * np.pi * f * (t - a)) * after(a, 1.6) * g
+    elif kind == "fx":
+        b, name = int(l[3]) / fps, l[4]
+        if name.startswith("swing"):
+            s += band(700, 6000) * 0.6 * np.exp(-((t - a - (b - a) * 0.4) / 0.1) ** 2) + band(150, 3000) * after(a + (b - a) * 0.5, 9) * 0.45
+        elif name in ("explosion", "meteor", "lightning"):
+            hit = a + (b - a) * (0.65 if name == "meteor" else 0.25)
+            s += np.sin(2 * np.pi * 50 * (t - hit)) * after(hit, 3) * 0.7 + band(1500 if name == "lightning" else 80, 8000 if name == "lightning" else 2500) * after(hit, 6) * 0.8
+        else:
+            s += band(200, 1800) * 0.2 * gate(a, b)
+            for f, g in ((523, .10), (784, .07), (1318, .04)): s += np.sin(2 * np.pi * f * (t - a)) * gate(a, b) * g
     elif kind == "flash":
         s += band(300, 4000) * after(a, 8) * 0.5
 s = np.tanh(s * 1.1) * np.clip((t[-1] - t) / 0.4, 0, 1)

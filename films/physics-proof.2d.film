@@ -1,0 +1,20 @@
+# The physics proof on the 2D stage: one slab, one ball, five flakes, every position read from a
+# table that was baked once. Nothing in this render steps a world, so frame N is still a pure
+# function of N and a reversed render lands on the same picture.
+#
+#   cargo build --release --features physics
+#   ./target/release/cute3d-render physics-bake phys-proof
+#   ./target/release/cute3d-render out/proof.png --script films/physics-proof.2d.film
+#
+# `at 0 1929` puts world (0, 0) at stage y = 1929, so the slab's top face (world y = 0.45, at 380
+# px/m) lands on the engine's own ground line at 1758 - the line the 2D gate's `grounded` rule
+# measures. `scale 1.0` is the table's own 380 px per metre.
+#
+# 72 frames at 24 fps is the table's 3 s, so the ball lands and the flakes settle inside the shot.
+scene 2d
+size 1080 1920
+fps 24
+
+shot 0 72 dutch-push-in 24 35 0.0 11.00 1.0 ""
+    bg empty
+    phys phys-proof at 0.0 1929.0 scale 1.0 colour #ffd6a0

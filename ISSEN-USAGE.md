@@ -106,3 +106,25 @@ issen do 0 48 sheet05-06-average-man+pants:black+hoodie:red right 0.55 walk 0.2,
 - الألوان: `blue red gold green purple teal pink white black` أو `#rrggbb`
 - اللبس بيترسم على صورة الموديل نفسه، فبياخد مقاسه وخطوط النيون ويتحرك معاه.
 - مثال جاهز: `films/wardrobe.2d.film`
+
+## مؤثرات النيون (OpenFX)
+
+    issen fx <من> <إلى> <الاسم> <x>,<y> <الحجم> <اللون> [left]
+
+`x,y` و`الحجم` كنسبة من الشاشة (الحجم من ارتفاعها). مثال:
+
+    issen fx 0 24 explosion 0.5,0.5 0.8 red
+
+الأسماء: explosion lightning vortex shield frost lantern portal meteor heal spirit
+swing-samurai-slash swing-sword-slash swing-dash swing-dash-strike swing-fireball
+swing-fire-fist swing-ground-pound swing-gunshot swing-arrow-shot swing-boomerang
+
+الألوان: blue red gold green purple pink teal white
+بعض مؤثرات swing مرسوم معاها السلاح (سيف أو قوس).
+تجربة الكل: `sh tools/make-film.sh films/fx-demo.2d.film fx.mp4`
+
+## تحويل أي صورة لستايل النيون
+    python3 tools/stylize.py in.png out.png --colour blue            # الصورة كلها
+    python3 tools/stylize.py in.png out.png --colour red --cutout    # الشخصية بس
+    python3 tools/add_model.py hero.png my-hero --style blue --body slim   # موديل جديد بالستايل
+--cutout و add_model محتاجين: pip install rembg[cpu] pillow numpy

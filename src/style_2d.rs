@@ -261,6 +261,13 @@ pub struct D2Fx {
 #[derive(Clone, Debug, Default)]
 pub struct D2Cam { pub kind: String, pub a: f32, pub b: f32, pub at: usize, pub ease: String }
 
+/// A baked physics table drawn in a shot: `phys <name> at <x> <y> [scale <s>] [colour <#rrggbb>]`.
+/// The table is a file (films/physics/<name>.table.json), baked once by `physics-bake` and
+/// committed, so the shot only has to say where world (0, 0) sits on the stage and how big a metre
+/// is. Nothing here steps a world: src/phys.rs indexes the table by the shot's own clock.
+#[derive(Clone, Debug, Default)]
+pub struct D2Phys { pub name: String, pub at: (f32, f32), pub scale: f32, pub colour: String }
+
 #[derive(Clone, Debug, Default)]
 pub struct D2Shot {
     pub index: usize,
@@ -284,6 +291,8 @@ pub struct D2Shot {
     pub closeup_anchor: String,
     /// the voiceover and the frame it starts on: the mouth is driven from this wav
     pub voice: Option<(String, usize)>,
+    /// the baked physics tables this shot draws, in the order it draws them
+    pub phys: Vec<D2Phys>,
 }
 
 #[derive(Clone, Debug, Default)]
@@ -291,13 +300,15 @@ pub struct D2Film { pub shots: Vec<D2Shot>, pub w: usize, pub h: usize, pub fps:
 
 impl D2Shot {
     fn new(index: usize, start: usize, end: usize) -> D2Shot {
-        D2Shot { index, start, end, bg: String::new(), bg_parallax: 0.45, chars: Vec::new(), layers: Vec::new(), lights: Vec::new(), vfx: Vec::new(), look: None, fx: Vec::new(), cam: Vec::new(), caption: None, closeup: None, closeup_anchor: String::new(), voice: None }
+        D2Shot { index, start, end, bg: String::new(), bg_parallax: 0.45, chars: Vec::new(), layers: Vec::new(), lights: Vec::new(), vfx: Vec::new(), look: None, fx: Vec::new(), cam: Vec::new(), caption: None, closeup: None, closeup_anchor: String::new(), voice: None, phys: Vec::new() }
     }
 }
 
 /// The known procedural backgrounds. `bg <name>` takes one of these or a path to an image: a name
 /// with no image behind it and no generator here is exactly the "missing asset" the gate catches.
-pub const BG_NAMES: [&str; 7] = ["police_night", "room_window", "street_rain", "plain_sky", "road_day", "station_day", "issen_arena"];
+pub const BG_NAMES: [&str; 9] = ["police_night", "room_window", "street_rain", "plain_sky", "road_day", "station_day", "issen_arena", "empty", "models_sheet"];
+/// The user-supplied models sheet (2026-12-29), shown whole and undistorted by `bg models_sheet`.
+pub const MODELS_SHEET: &str = "assets2d/backgrounds/models-sheet.jpg";
 
 pub fn bg_is_known(name: &str) -> bool {
     BG_NAMES.contains(&name) || (name.contains('/') && std::path::Path::new(name).exists())
@@ -316,7 +327,7 @@ pub fn line(shots: &mut Vec<D2Shot>, head: &str, rest: &str, at: &str) -> bool {
     match head {
         "bg" => {
             shot.bg = t.first().map(|v| v.to_string()).unwrap_or_default();
-            let generated = ["police_night", "street_rain", "room_window", "plain_sky", "issen_arena", ""];
+            let generated = ["police_night", "street_rain", "room_window", "plain_sky", "issen_arena", "empty", "models_sheet", ""];
             shot.bg_parallax = if let Some(k) = t.iter().position(|v| *v == "parallax") {
                 if generated.contains(&shot.bg.as_str()) {
                     panic!("{at}: parallax on the generated background {:?} is not applied - the generators carry their own depth", shot.bg);
@@ -437,6 +448,38 @@ pub fn line(shots: &mut Vec<D2Shot>, head: &str, rest: &str, at: &str) -> bool {
                 }
             }
             shot.layers.push(l);
+        }
+        "phys" => {
+            // `phys <table> at <x> <y> [scale <s>] [colour <#rrggbb>]`
+            // A bare name is films/physics/<name>.table.json; a path with a / or a .json suffix is
+            // the path itself. A missing table is an error at the frame that asks for it, naming the
+            // bake command, never a shot that silently draws nothing.
+            let mut p = D2Phys {
+                name: t.first().map(|v| v.to_string()).unwrap_or_default(),
+                at: (0.0, 0.0), scale: 1.0, colour: String::new(),
+            };
+            if p.name.is_empty() { panic!("{at}: phys wants a table name"); }
+            let mut i = 1;
+            while i < t.len() {
+                match t[i] {
+                    "at" => { p.at = (num(t.get(i + 1), at, "<x> <y> after at"), num(t.get(i + 2), at, "<y> after at")); i += 3; }
+                    "scale" => { p.scale = num(t.get(i + 1), at, "a scale"); i += 2; }
+                    "colour" | "color" => {
+                        let c = t.get(i + 1).copied().unwrap_or("");
+                        let h = c.strip_prefix('#').unwrap_or(c);
+                        // hex() indexes the string in pairs, so a short one would panic inside it:
+                        // the shape is checked here, where the line number still exists
+                        if h.len() != 6 || !h.chars().all(|ch| ch.is_ascii_hexdigit()) {
+                            panic!("{at}: phys colour {c:?} is not #rrggbb");
+                        }
+                        p.colour = format!("#{h}");
+                        i += 2;
+                    }
+                    other => panic!("{at}: phys does not take {other:?} (at, scale, colour)"),
+                }
+            }
+            if !(p.scale > 0.0) { panic!("{at}: phys scale {} is not a size", p.scale); }
+            shot.phys.push(p);
         }
         "style" => {
             let id = t.first().copied().unwrap_or("");
@@ -653,7 +696,7 @@ pub fn read_file(path: &str) -> Result<D2Film, String> {
                 let mut one = vec![film.shots[i].clone()];
                 if !line(&mut one, head, rest, &at) {
                     return Err(format!(
-                        "{at}: {head:?} is not a directive the 2D pass applies (bg, char, walk, expr, blink, talk, light, voice, closeup, cam, caption)"
+                        "{at}: {head:?} is not a directive the 2D pass applies (bg, char, walk, expr, blink, talk, light, voice, closeup, cam, caption, layer, vfx, fx, phys)"
                     ));
                 }
                 film.shots[i] = one.remove(0);
@@ -2593,6 +2636,8 @@ pub fn run_film(args: &[String], w: usize, h: usize, shots: &[crate::FilmShot]) 
     let cache_cap = 1.25f32;
     let mut rigs: Vec<(String, Rig)> = Vec::new();
     let mut voices: Vec<(String, crate::lipsync::LipSync)> = Vec::new();
+    // the baked physics tables: read once per film, the way the rigs and the voices are
+    let mut tables: Vec<(String, crate::phys::Table)> = Vec::new();
     let mut t0 = std::time::Instant::now();
     let mut cur_shot = usize::MAX;
     for f in start..end {
@@ -2737,8 +2782,7 @@ pub fn run_film(args: &[String], w: usize, h: usize, shots: &[crate::FilmShot]) 
                 };
                 let mut bg = Canvas::new(cw, chh);
                 prep(&mut bg);
-                draw_sky(&mut bg, &cam0);
-                draw_far_city(&mut bg, &cam0);
+                if shot.bg != "models_sheet" { draw_sky(&mut bg, &cam0); draw_far_city(&mut bg, &cam0); }
                 match shot.bg.as_str() {
                     // NaN is how the layers are told "no clock": they leave the lamp bloom out
                     // and draw_flicker_overlay draws it per frame instead
@@ -2746,6 +2790,7 @@ pub fn run_film(args: &[String], w: usize, h: usize, shots: &[crate::FilmShot]) 
                     "street_rain" => draw_street_scene(&mut bg, &cam0, f32::NAN),
                     "room_window" => draw_room(&mut bg, &cam0, 0.0),
                     "plain_sky" => {}
+                    "models_sheet" => { bg.draw_image(MODELS_SHEET, 0.0, (H0 - W0 * 1790.0 / 2048.0) / 2.0, W0, W0 * 1790.0 / 2048.0, true); }
                     other => {
                         if std::path::Path::new(other).exists() {
                             let mut b2 = Canvas::new(cw, chh);
@@ -2756,7 +2801,7 @@ pub fn run_film(args: &[String], w: usize, h: usize, shots: &[crate::FilmShot]) 
                         }
                     }
                 }
-                draw_street(&mut bg, &cam0);
+                if shot.bg != "models_sheet" { draw_street(&mut bg, &cam0); }
                 // The foreground layer builds its own canvas inside draw_foreground, so it cannot
                 // simply be handed the cache transform: the shapes would land in stage coordinates on
                 // a canvas scaled by S. Its body is repeated here against the cache canvas instead,
@@ -2859,11 +2904,13 @@ pub fn run_film(args: &[String], w: usize, h: usize, shots: &[crate::FilmShot]) 
         if std::env::var_os("CUTE3D_XFDBG").is_some() {
             eprintln!("XFDBG before sky: {:?}", frame.state().xf);
         }
-        draw_sky(&mut frame, &cam);
+        // `bg empty`: truly empty background - no sky, city, street or foreground,
+        // so a model's own clean alpha edge is all that composites (2026-12-29).
+        if shot.bg != "empty" && shot.bg != "models_sheet" { draw_sky(&mut frame, &cam); }
         if std::env::var_os("CUTE3D_XFDBG").is_some() {
             eprintln!("XFDBG after sky: {:?}", frame.state().xf);
         }
-        draw_far_city(&mut frame, &cam);
+        if shot.bg != "empty" && shot.bg != "models_sheet" { draw_far_city(&mut frame, &cam); }
         if std::env::var_os("CUTE3D_XFDBG").is_some() {
             eprintln!("XFDBG after city: {:?}", frame.state().xf);
         }
@@ -2875,7 +2922,8 @@ pub fn run_film(args: &[String], w: usize, h: usize, shots: &[crate::FilmShot]) 
             "police_night" | "" => draw_station(&mut frame, &cam, t),
             "street_rain" => draw_street_scene(&mut frame, &cam, t),
             "room_window" => draw_room(&mut frame, &cam, t),
-            "plain_sky" | "issen_arena" => {}
+            "plain_sky" | "issen_arena" | "empty" => {}
+            "models_sheet" => { frame.draw_image(MODELS_SHEET, 0.0, (H0 - W0 * 1790.0 / 2048.0) / 2.0, W0, W0 * 1790.0 / 2048.0, true); }
             other => {
                 if std::path::Path::new(other).exists() {
                     let mut bg = Canvas::new(w, h);
@@ -2902,7 +2950,7 @@ pub fn run_film(args: &[String], w: usize, h: usize, shots: &[crate::FilmShot]) 
             frame.restore();
         }
         } // the cache's else branch: the background, and the room's floor shadow that belongs to it
-        draw_street(&mut frame, &cam);
+        if shot.bg != "empty" && shot.bg != "models_sheet" { draw_street(&mut frame, &cam); }
         // the procedural atmosphere behind the figure: fog hazes what is behind her
         draw_fx_behind(&mut frame, &cam, &shot.vfx, f, w, h);
         // the shadow she throws on what is behind her. A shadow on the floor is hidden by the
@@ -3024,12 +3072,39 @@ pub fn run_film(args: &[String], w: usize, h: usize, shots: &[crate::FilmShot]) 
         if !cast.is_empty() { gate.grounded(foot_screen, ground_screen, true, f); }
         gate.face_in_frame(face_box_screen, w, h, shot.closeup.is_some(), f);
 
+        // ---- layer 5b: the physics props, drawn from their baked table at this frame's own clock.
+        // The table is READ, never stepped: `t` is the shot's time and the sample is a function of
+        // it, so a reversed render lands on exactly the same numbers (src/phys.rs). A table that is
+        // missing is a hard stop with the bake command in it, not a shot that draws nothing.
+        for p in &shot.phys {
+            let key = crate::phys::table_path(&p.name);
+            // the lookup and the insert are separate statements on purpose: a `match` on
+            // `tables.iter().position(..)` keeps the iterator alive for the whole match, and the
+            // arm that loads a table needs `tables` mutably
+            let mut found = tables.iter().position(|(n, _)| *n == key);
+            if found.is_none() {
+                match crate::phys::Table::load(&key) {
+                    Ok(v) => { tables.push((key.clone(), v)); found = Some(tables.len() - 1); }
+                    Err(e) => {
+                        eprintln!("2d: {e}");
+                        eprintln!("2d: bake it first: cargo build --release --features physics && ./target/release/cute3d-render physics-bake {}", p.name);
+                        return 2;
+                    }
+                }
+            }
+            let i = found.expect("a table just loaded");
+            frame.save();
+            cam.apply(&mut frame, 1.0);
+            crate::phys::draw(&mut frame, &tables[i].1, t as f64, p.at, p.scale, &p.colour);
+            frame.restore();
+        }
+
         // ---- layer 6: the film's own front layers, then the foreground and effects
         draw_layers(&mut frame, &cam, &shot.layers, f, w, h, true);
         draw_scene_front(&mut frame, &cam, &shot.bg, t, w, h);
         if let (Some(c), Some((a, dx, dy))) = (&cache, cached) {
             blit_bilinear(&mut frame, &c.fg, dx, dy, a);
-        } else {
+        } else if shot.bg != "empty" {
             draw_foreground(&mut frame, &cam, w, h);
         }
         // ---- layer 7: light and colour

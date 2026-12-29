@@ -1,0 +1,34 @@
+scene 2d
+size 900 500
+fps 24
+
+shot 0 48 dutch-push-in 24 35 0.0 11.00 1.0 ""
+    bg issen_arena
+    issen do 0 48 sheet04-01-thin-tall right 0.55 wave 0.070,0.93
+    issen do 0 48 sheet04-02-fat right 0.55 cheer 0.213,0.93
+    issen do 0 48 sheet04-03-muscular-tall right 0.55 dance 0.356,0.93
+    issen do 0 48 sheet04-04-child right 0.55 talk 0.499,0.93
+    issen do 0 48 sheet04-08-stocky-muscular right 0.55 cheer 0.642,0.93
+    issen do 0 48 sheet05-04-short-fat right 0.55 wave 0.785,0.93
+    issen do 0 48 sheet05-08-muscular right 0.55 dance 0.928,0.93
+
+shot 48 96 dutch-push-in 24 35 0.0 11.00 1.0 ""
+    bg issen_arena
+    issen do 48 96 sheet05-10-toddler right 0.55 cheer 0.070,0.93
+    issen do 48 96 sheet06-01-sumo right 0.55 dance 0.213,0.93
+    issen do 48 96 sheet06-05-bodybuilder-woman right 0.55 talk 0.356,0.93
+    issen do 48 96 sheet06-09-dwarf right 0.55 cheer 0.499,0.93
+    issen do 48 96 sheet06-10-big-round-head right 0.55 wave 0.642,0.93
+    issen do 48 96 sheet07-03-fat-tall right 0.55 dance 0.785,0.93
+    issen do 48 96 sheet07-04-small-girl right 0.55 wave 0.928,0.93
+
+shot 96 144 dutch-push-in 24 35 0.0 11.00 1.0 ""
+    bg issen_arena
+    issen do 96 144 sheet07-05-swimmer-woman right 0.55 dance 0.070,0.93
+    issen do 96 144 sheet07-06-prosthetic-man right 0.55 talk 0.213,0.93
+    issen do 96 144 sheet07-08-broad-hips-woman right 0.55 cheer 0.356,0.93
+    issen do 96 144 sheet07-09-lanky-man right 0.55 wave 0.499,0.93
+    issen do 96 144 sheet08-03-farmer right 0.55 dance 0.642,0.93
+    issen do 96 144 sheet08-05-soldier right 0.55 wave 0.785,0.93
+    issen do 96 144 sheet09-05-giant right 0.55 cheer 0.928,0.93
+
