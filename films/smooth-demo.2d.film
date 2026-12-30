@@ -1,0 +1,11 @@
+scene 2d
+size 1280 720
+fps 24
+
+shot 0 144 dutch-push-in 24 35 0.0 11.00 1.0 ""
+    bg issen_arena
+    issen do 0 143 blue-duelist right 0.62 walk:56+attack:40+idle 0.04,0.93 0.30,0.93
+    issen do 0 143 sheet05-06-average-man right 0.6 idle:40+wave:56+talk 0.42,0.93
+    issen do 0 143 sheet09-02-dancer right 0.62 dance 0.58,0.93
+    issen do 0 143 sheet08-10-king right 0.66 idle:72+bow:40+idle 0.74,0.93
+    issen do 0 143 red-duelist left 0.62 walk:56+attack:40+idle 0.97,0.93 0.88,0.93

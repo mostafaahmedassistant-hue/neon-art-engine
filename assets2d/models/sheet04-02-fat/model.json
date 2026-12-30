@@ -285,5 +285,17 @@
   0.8,
   0.5
  ],
- "notes": "Generated 2026-12-29 solo: one character per image on plain white empty background, flood-cut clean alpha, pivots from own silhouette, capsule arm layers."
+ "notes": "Generated 2026-12-29 solo: one character per image on plain white empty background, flood-cut clean alpha, pivots from own silhouette, capsule arm layers.",
+ "own": {
+  "period": 3.4,
+  "sway": 0.014,
+  "bounce": 0.014,
+  "breath": 0.03,
+  "nod": 1.5,
+  "arm": 0.006,
+  "flow": 0.003,
+  "lift": 0,
+  "note": "heavy breathing, weight shift",
+  "mirror": false
+ }
 }

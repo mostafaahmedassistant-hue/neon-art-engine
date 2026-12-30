@@ -367,7 +367,7 @@ pub fn read_fx(path: &str) -> Result<Vec<Fx>, String> {
                 let name = t.get(4).ok_or(format!("{at}: do wants a model folder name"))?.to_string();
                 let face = match t.get(5).copied() { Some("right") => 1.0, Some("left") => -1.0, _ => return Err(format!("{at}: facing is right or left")) };
                 let what = t.get(7).ok_or(format!("{at}: do wants a movement"))?.to_string();
-                if !MOVES.contains(&what.as_str()) { return Err(format!("{at}: movement {what:?} is not one of {MOVES:?}")); }
+                if Chain::parse(&what, usize::MAX / 2).is_none() { return Err(format!("{at}: movement {what:?} is not one of {MOVES:?}, or a chain such as walk:48+wave")); }
                 let xy = |i: usize| -> Result<(f32, f32), String> {
                     let bad = || format!("{at}: field {i} is not <x>,<y>");
                     let (x, y) = t.get(i).and_then(|v| v.split_once(',')).ok_or_else(bad)?;
@@ -535,7 +535,29 @@ pub fn apply(list: &[Fx], blades: &[Blade], rgb: &mut [u8], w: usize, ht: usize,
                 let p = ((a.0 + (b.0 - a.0) * u) * w as f32 - dx, (a.1 + (b.1 - a.1) * u) * ht as f32 - dy - lift * tall);
                 let turn = if turn.abs() < 0.12 { 0.12f32.copysign(turn) } else { turn };
                 let free = model.reach;
-                actor_with(&mut im.px, w, ht, model, free, *native, *face * turn, p, tall, j, eyes, mouth, t_local);
+                // how much of the model's own loop is showing, faded with the chain
+                let is_own = |i: usize| if chain.segs[i].name == "own" { 1.0f32 } else { 0.0 };
+                let weight = match beat.prev { Some((pi, _, wg)) => is_own(pi) * (1.0 - wg) + is_own(beat.seg) * wg, None => is_own(beat.seg) };
+                if weight > 0.0 {
+                    let find = |n: &str, d: (f32, f32)| model.pivots.get(n).copied().unwrap_or(d);
+                    let phase = off as f32 / 97.0 * std::f32::consts::TAU;
+                    let a = f as f32 / fps / model.own.period * std::f32::consts::TAU + phase;
+                    let cx = find("hips", (model.w / 2.0, 0.0)).0;
+                    let far = (-1e6, -1e6);
+                    WARP.set(Some(Warp { own: model.own, weight, a, cx, h: model.h, feet: model.feet,
+                        neck: find("head", (cx, model.h * 0.18)), hands: [find("hand_left", far), find("hand_right", far)] }));
+                }
+                // the side view takes over while walking or running, if the model has one
+                let now = &chain.segs[match beat.prev { Some((pi, _, wg)) if wg < 0.5 => pi, _ => beat.seg }].name;
+                match &model.side {
+                    Some(sd) if now == "walk" || now == "run" => {
+                        // face the way it travels; standing on the spot keeps the line's facing
+                        let way = if (b.0 - a.0).abs() > 1e-4 { (b.0 - a.0).signum() } else { *face };
+                        draw_side(&mut im.px, w, ht, sd, now == "run", way, p, tall, d, t_local);
+                    }
+                    _ => actor_with(&mut im.px, w, ht, model, free, *native, *face * turn, p, tall, j, eyes, mouth, t_local),
+                }
+                WARP.set(None);
             }
             Fx::Actor { r, model, native, face, scale, keys } if live(r) => {
                 let i = keys.iter().rposition(|k| k.0 <= f).unwrap_or(0);
@@ -693,12 +715,12 @@ pub fn arena(c: &mut crate::canvas::Canvas, w: usize, h: usize) {
 
 struct Spr { px: Vec<[u8; 4]>, w: usize, h: usize, off: (usize, usize), bbox: (usize, usize, usize, usize) }
 struct Part { name: String, z: i32, pivot: (f32, f32), img: Spr }
-pub struct Model { w: f32, h: f32, parts: Vec<Part>, faces: std::collections::HashMap<String, Spr>, feet: f32, motion: [f32; 4], reach: [f32; 4], pub body: String, skin: Option<Skin>, pivots: std::collections::HashMap<String, (f32, f32)> }
+pub struct Model { w: f32, h: f32, parts: Vec<Part>, faces: std::collections::HashMap<String, Spr>, feet: f32, motion: [f32; 4], reach: [f32; 4], pub body: String, skin: Option<Skin>, side: Option<Side>, own: Own, pivots: std::collections::HashMap<String, (f32, f32)> }
 
 /// One continuous picture of the body, bent by its joints: a mesh whose points follow
 /// the nearest bones, so nothing can come apart when a limb turns.
 /// Arms are their own layers, so a raised arm does not drag the chest with it.
-struct Skin { layers: Vec<Layer> }
+struct Skin { layers: Vec<Layer>, whole: bool }
 struct Layer { wave: Option<(f32, f32)>, img: Spr, pts: Vec<(f32, f32)>, weight: Vec<[f32; 10]>, tris: Vec<[u32; 3]> }
 type Bone = (usize, (f32, f32), (f32, f32), f32);
 
@@ -736,12 +758,16 @@ fn build_skin(dir: &std::path::Path, v: &serde_json::Value, w: f32, h: f32, body
     if body != "twins" { bones.push((1, neck, (neck.0, neck.1 - h * 0.11), h * 0.055)); }
     let limbs = !matches!(body, "twins" | "seated" | "crawl" | "support");
     // a redrawn model carries its trunk and arms as separate pictures: nothing has to be cut
-    let layered = v["layered"] == true;
+    // Default: the picture moves as one piece, so nothing is ever cut out of it and no hole can
+    // open. "rig": "layers" in model.json asks for the separate trunk and arm pictures instead.
+    let layered = v["rig"] == "layers" && v["layered"] == true;
     if limbs || layered {
         for (i, side) in ["left", "right"].iter().enumerate() {
             if let (Some(s), Some(e), Some(wr)) = (piv(&format!("upper_arm_{side}")), piv(&format!("forearm_{side}")), piv(&format!("hand_{side}"))) {
-                bones.push((2 + i, s, e, h * 0.022));
-                bones.push((4 + i, e, (wr.0 + (wr.0 - e.0) * 0.5, wr.1 + (wr.1 - e.1) * 0.5), h * 0.022));
+                // in one piece a wider pull spreads the bend over the sleeve and coat beside it
+                let thick = h * if layered { 0.022 } else { 0.042 };
+                bones.push((2 + i, s, e, thick));
+                bones.push((4 + i, e, (wr.0 + (wr.0 - e.0) * 0.5, wr.1 + (wr.1 - e.1) * 0.5), thick));
             }
             if limbs && body != "robe" {
                 if let (Some(hp), Some(k), Some(a)) = (piv(&format!("thigh_{side}")), piv(&format!("shin_{side}")), piv(&format!("foot_{side}"))) {
@@ -764,7 +790,7 @@ fn build_skin(dir: &std::path::Path, v: &serde_json::Value, w: f32, h: f32, body
     let mut arms = Vec::new();
     // "arms": "joined" — the drawing's arms lie against the body, so cutting them out would tear it;
     // they stay one piece with the trunk and only sway.
-    let joined = v["arms"] == "joined";
+    let joined = v["rig"] != "layers";
     let mut ready = ready.into_iter();
     let separate = ready.len() == 3;
     if separate {
@@ -901,7 +927,7 @@ fn build_skin(dir: &std::path::Path, v: &serde_json::Value, w: f32, h: f32, body
             }
         }
     }
-    Some(Skin { layers })
+    Some(Skin { layers, whole: joined })
 }
 
 /// Half the thickness of the forearm, measured across the picture; a fixed guess when it
@@ -960,6 +986,7 @@ fn draw_layer(px: &mut [[f32; 3]], w: usize, ht: usize, s: &Layer, bone: &[crate
             let u = ((p.1 - top) / long.max(1.0)).clamp(0.0, 1.0);
             p.0 += u * u * long * 0.09 * (t * 5.0 - u * 3.0 + p.0 * 0.01).sin();
         }
+        if let Some(m) = WARP.get() { p = m.at(p); }
         let p = &p;
         let mut q = (0.0, 0.0);
         for b in 0..10 { if wt[b] > 0.001 { let r = bone[b].apply(p.0, p.1); q.0 += r.0 * wt[b]; q.1 += r.1 * wt[b]; } }
@@ -1029,7 +1056,62 @@ fn manner(body: &str) -> (f32, f32, f32, f32, f32) {
     }
 }
 
-pub const MOVES: [&str; 11] = ["idle", "walk", "run", "jump", "wave", "talk", "bow", "cheer", "sad", "attack", "dance"];
+pub const MOVES: [&str; 12] = ["idle", "walk", "run", "jump", "wave", "talk", "bow", "cheer", "sad", "attack", "dance", "own"];
+
+// ----------------------------------------------------------- `own`: each model's designed loop
+// A smooth displacement of the whole drawing: nothing is cut, and because neighbouring points
+// move almost alike, nothing can tear.
+#[derive(Clone, Copy)]
+pub struct Own { period: f32, sway: f32, bounce: f32, breath: f32, nod: f32, arm: f32, flow: f32, lift: f32, mirror: bool }
+
+impl Own {
+    fn read(v: &serde_json::Value) -> Own {
+        let o = &v["own"];
+        let n = |k: &str, d: f32| o[k].as_f64().map(|x| x as f32).unwrap_or(d);
+        Own { period: n("period", 3.2).max(0.3), sway: n("sway", 0.01), bounce: n("bounce", 0.008), breath: n("breath", 0.016),
+              nod: n("nod", 2.5), arm: n("arm", 0.007), flow: n("flow", 0.006), lift: n("lift", 0.0), mirror: o["mirror"] == true }
+    }
+}
+
+#[derive(Clone, Copy)]
+struct Warp { own: Own, weight: f32, a: f32, cx: f32, h: f32, feet: f32, neck: (f32, f32), hands: [(f32, f32); 2] }
+
+thread_local! { static WARP: std::cell::Cell<Option<Warp>> = const { std::cell::Cell::new(None) }; }
+
+impl Warp {
+    fn at(&self, p: (f32, f32)) -> (f32, f32) {
+        let (o, a, h) = (self.own, self.a, self.h);
+        let (mut x, mut y) = p;
+        // head: turns about the neck, fading out just below it
+        let head = 1.0 - sm(self.neck.1 - h * 0.02, self.neck.1 + h * 0.07, p.1);
+        if head > 0.0 && !o.mirror {
+            let r = (o.nod * (a - 0.7).sin() * head).to_radians();
+            let (dx, dy) = (x - self.neck.0, y - self.neck.1);
+            x = self.neck.0 + dx * r.cos() - dy * r.sin();
+            y = self.neck.1 + dx * r.sin() + dy * r.cos();
+        }
+        // chest
+        let chest = (-((p.1 - (self.feet - h * 0.68)) / (h * 0.11)).powi(2)).exp();
+        x += (p.0 - self.cx) * o.breath * (a * 2.0).sin() * chest;
+        // hands and forearms swing a little
+        for (k, hand) in self.hands.iter().enumerate() {
+            let g = (-((p.0 - hand.0).powi(2) + (p.1 - hand.1).powi(2)) / (2.0 * (h * 0.075).powi(2))).exp();
+            let q = a + k as f32 * 2.4;
+            x += o.arm * h * q.sin() * g;
+            y += o.arm * h * 0.7 * q.cos() * g;
+        }
+        // loose hair and cloth: whatever is far from the middle ripples
+        let side = sm(h * 0.07, h * 0.24, (p.0 - self.cx).abs());
+        x += o.flow * h * side * (a * 2.0 - p.1 / h * 7.0 + if p.0 < self.cx { 2.0 } else { 0.0 }).sin();
+        // body: the feet stay, everything above moves more the higher it is
+        let up = ((self.feet - p.1) / self.feet.max(1.0)).clamp(0.0, 1.0);
+        let turn = if o.mirror { ((p.0 - self.cx) / (h * 0.08)).clamp(-1.0, 1.0) } else { 1.0 };
+        x += o.sway * h * a.sin() * up.powf(1.5) * turn;
+        y += (self.feet - p.1) * o.bounce * (0.5 - 0.5 * (a * 2.0).cos());
+        y -= o.lift * h * (0.5 - 0.5 * a.cos());
+        (p.0 + (x - p.0) * self.weight, p.1 + (y - p.1) * self.weight)
+    }
+}
 
 /// One recorded clip: the two views, and, for a locomotion clip, the two numbers that let
 /// the engine play it by distance instead of by the clock. Both are optional so a clip
@@ -1097,6 +1179,7 @@ fn movement(name: &str, body: &str, t: f32) -> ([f32; 11], f32, f32, &'static st
 /// then advanced by distance, so the planted foot stays planted at any walking speed; a
 /// clip without one, or a shot that does not travel, keeps the clock exactly as before.
 fn movement_at(name: &str, body: &str, t: f32, travelled: Option<f32>, legs: f32) -> ([f32; 11], f32, f32, &'static str, &'static str) {
+    if name == "own" { return ([0.0; 11], 0.0, 1.0, "eye_open", "mouth_neutral"); }
     let mut now = posed(name, body, t, travelled, legs);
     let late = posed(name, body, (t - 0.085).max(0.0), travelled, legs);
     now.0[3] = late.0[3];
@@ -1305,6 +1388,115 @@ fn spr(path: &std::path::Path) -> Result<Spr, String> {
     Ok(Spr { px, w: cw, h: ch, off: (ox, oy), bbox })
 }
 
+// ------------------------------------------------------------- side view: real walk and run
+// A model that has side/torso.png, side/leg.png and side/arm.png (same canvas, facing RIGHT,
+// each limb drawn whole) walks and runs from the side on its own. One leg and one arm are
+// enough: the far pair is the same drawing, darker.
+struct Side { torso: Layer, leg: [Layer; 2], arm: Option<[Layer; 2]>, hip: (f32, f32), knee: (f32, f32), ankle: (f32, f32), shoulder: (f32, f32), elbow: (f32, f32), feet: f32, h: f32, of_front: f32 }
+
+/// Centre of what is painted in the rows around `at` (0 = top of the drawing, 1 = bottom).
+fn middle_at(s: &Spr, at: f32) -> (f32, f32) {
+    let (top, bottom) = (s.bbox.1, s.bbox.3);
+    let tall = (bottom - top) as f32;
+    let row = top as f32 + tall * at;
+    let (mut sum, mut n) = (0.0f32, 0.0f32);
+    for y in 0..s.h {
+        if ((y + s.off.1) as f32 - row).abs() > tall * 0.03 { continue; }
+        for x in 0..s.w { if s.px[y * s.w + x][3] > 60 { sum += (x + s.off.0) as f32; n += 1.0; } }
+    }
+    (if n > 0.0 { sum / n } else { (s.bbox.0 + s.bbox.2) as f32 / 2.0 }, row)
+}
+
+fn dimmed(s: &Spr) -> Spr {
+    let mut px = s.px.clone();
+    for p in px.iter_mut() { for k in 0..3 { p[k] = (p[k] as u16 * 55 / 100) as u8; } }
+    Spr { px, w: s.w, h: s.h, off: s.off, bbox: s.bbox }
+}
+
+/// A limb in two bones, the bend spread over a short band at the joint.
+fn limb(img: Spr, upper: usize, joint: f32, band: f32) -> Layer {
+    let mut l = mesh(img, &[(upper, (0.0, 0.0), (0.0, 1.0), 1.0)]);
+    for (p, w) in l.pts.iter().zip(l.weight.iter_mut()) {
+        let u = sm(joint - band, joint + band, p.1);
+        *w = [0.0; 10];
+        w[upper] = 1.0 - u;
+        w[upper + 1] = u;
+    }
+    l
+}
+
+fn load_side(dir: &std::path::Path) -> Result<Option<Side>, String> {
+    let name = dir.file_name().and_then(|n| n.to_str()).unwrap_or("");
+    // these do not walk on two free legs, so they keep their front movement
+    if ["wheelchair", "crawling", "walker-elder", "crutches", "twins"].iter().any(|k| name.ends_with(k)) { return Ok(None); }
+    let mut d = dir.join("side");
+    if !d.join("torso.png").exists() {
+        if let Some(up) = dir.parent().and_then(|p| p.parent()) { d = up.join("side-parts").join(name).join("side"); }
+    }
+    if !d.join("torso.png").exists() { return Ok(None); }
+    let torso = spr(&d.join("torso.png"))?;
+    let leg = spr(&d.join("leg.png"))?;
+    let arm = if d.join("arm.png").exists() { Some(spr(&d.join("arm.png"))?) } else { None };
+    // side.json may give any joint as [x, y] in pixels of the drawings; the rest are measured
+    let v: serde_json::Value = std::fs::read_to_string(d.join("side.json")).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_default();
+    let joint = |k: &str, found: (f32, f32)| match (v[k][0].as_f64(), v[k][1].as_f64()) { (Some(x), Some(y)) => (x as f32, y as f32), _ => found };
+    let hip = joint("hip", middle_at(&leg, 0.07));
+    let knee = joint("knee", middle_at(&leg, 0.50));
+    let ankle = joint("ankle", middle_at(&leg, 0.90));
+    let (shoulder, elbow) = match &arm {
+        Some(a) => (joint("shoulder", middle_at(a, 0.08)), joint("elbow", middle_at(a, 0.50))),
+        None => ((0.0, 0.0), (0.0, 0.0)),
+    };
+    let feet = leg.bbox.3 as f32;
+    let h = feet - torso.bbox.1 as f32;
+    let body = mesh(torso, &[(4, hip, (hip.0, hip.1 - h * 0.3), h * 0.1)]);
+    let band = h * 0.035;
+    let legs = [limb(dimmed(&leg), 0, knee.1, band), limb(leg, 2, knee.1, band)];
+    let arms = arm.map(|a| [limb(dimmed(&a), 5, elbow.1, band), limb(a, 7, elbow.1, band)]);
+    Ok(Some(Side { torso: body, leg: legs, arm: arms, hip, knee, ankle, shoulder, elbow, feet, h, of_front: 1.0 }))
+}
+
+/// One frame of a walk or run. `travelled` is in body heights, so planted feet do not slide.
+#[allow(clippy::too_many_arguments)]
+fn draw_side(px: &mut [[f32; 3]], w: usize, ht: usize, sd: &Side, run: bool, face: f32, at: (f32, f32), tall: f32, travelled: Option<f32>, t: f32) {
+    use crate::canvas::Mat;
+    let (swing, bend, arm_swing, lean) = if run { (38.0f32, 85.0, 40.0, 10.0f32) } else { (23.0, 52.0, 20.0, 3.0) };
+    // one cycle is two steps, each as long as the legs can reach
+    let stride = 4.0 * (sd.ankle.1 - sd.hip.1) * swing.to_radians().sin() / sd.h;
+    let cycle = match travelled { Some(d) => d / stride.max(0.05), None => t * if run { 1.5 } else { 0.95 } };
+    let phase = cycle * std::f32::consts::TAU;
+    let k = tall * sd.of_front / sd.h;
+    let root = Mat::translate(at.0, at.1).mul(Mat::scale(k * face, k)).mul(Mat::translate(-sd.hip.0, -sd.feet));
+    let angles = |p: f32| {
+        let hip = swing * p.sin();
+        // the knee folds while the leg swings forward, and barely bends while it carries weight
+        let knee = 4.0 + bend * p.cos().max(0.0).powf(1.5);
+        (hip, knee)
+    };
+    let leg = |p: f32| { let (h, n) = angles(p); let thigh = about(root, sd.hip, h); (thigh, about(thigh, sd.knee, -n)) };
+    let (far, near) = (leg(phase + std::f32::consts::PI), leg(phase));
+    // keep the lower foot on the floor; a run also leaves it between steps
+    let foot = |m: Mat| m.apply(sd.ankle.0, sd.ankle.1).1;
+    let rest = root.apply(sd.ankle.0, sd.ankle.1).1;
+    let mut drop = rest - foot(far.1).max(foot(near.1));
+    if run { drop -= tall * 0.035 * phase.cos().abs(); }
+    let lift = Mat::translate(0.0, drop);
+    let body = lift.mul(about(root, sd.hip, lean));
+    let arm = |p: f32| {
+        // each arm goes against the leg on its own side
+        let a = -arm_swing * p.sin();
+        let upper = about(body, sd.shoulder, a);
+        (upper, about(upper, sd.elbow, if run { 75.0 } else { 14.0 + 10.0 * (-p.sin()).max(0.0) }))
+    };
+    let (far_arm, near_arm) = (arm(phase + std::f32::consts::PI), arm(phase));
+    let bones = [lift.mul(far.0), lift.mul(far.1), lift.mul(near.0), lift.mul(near.1), body, far_arm.0, far_arm.1, near_arm.0, near_arm.1, body];
+    if let Some(a) = &sd.arm { draw_layer(px, w, ht, &a[0], &bones, t); }
+    draw_layer(px, w, ht, &sd.leg[0], &bones, t);
+    draw_layer(px, w, ht, &sd.leg[1], &bones, t);
+    draw_layer(px, w, ht, &sd.torso, &bones, t);
+    if let Some(a) = &sd.arm { draw_layer(px, w, ht, &a[1], &bones, t); }
+}
+
 pub fn load_model(name: &str) -> Result<std::sync::Arc<Model>, String> {
     thread_local! { static CACHE: std::cell::RefCell<std::collections::HashMap<String, std::sync::Arc<Model>>> = Default::default(); }
     if let Some(m) = CACHE.with(|c| c.borrow().get(name).cloned()) { return Ok(m); }
@@ -1373,7 +1565,12 @@ fn read_model(full: &str) -> Result<std::sync::Arc<Model>, String> {
     let foot_of_skin = skin.as_ref().and_then(|s| s.layers.first()).map(|l| l.img.bbox.3 as f32).unwrap_or(h);
     // a recut body.png can reach lower than the old leg parts: stand on what is actually drawn
     if dir.join("body.png").exists() && foot_of_skin > feet + 0.04 * h { feet = foot_of_skin; }
-    Ok(std::sync::Arc::new(Model { reach, pivots, body, skin, motion, w, h, parts, faces, feet: if feet > 0.0 { feet } else { foot_of_skin } }))
+    let mut side = load_side(&dir).map_err(|e| format!("{name}: {e}"))?;
+    if let Some(sd) = side.as_mut() {
+        let top = skin.as_ref().and_then(|s| s.layers.first()).map(|l| l.img.bbox.1 as f32).unwrap_or(0.0);
+        sd.of_front = ((if feet > 0.0 { feet } else { foot_of_skin } - top) / h).clamp(0.3, 1.0);
+    }
+    Ok(std::sync::Arc::new(Model { side, own: Own::read(&v), reach, pivots, body, skin, motion, w, h, parts, faces, feet: if feet > 0.0 { feet } else { foot_of_skin } }))
 }
 
 // pose: lean, head, back arm, back elbow, front arm, front elbow, back leg, back knee, front leg, front knee
@@ -1455,6 +1652,22 @@ fn actor_with(px: &mut [[f32; 3]], w: usize, ht: usize, md: &Model, motion: [f32
     let (front, back) = (mats(true), mats(false));
     let face_z = md.parts.iter().find(|p| p.name == "head").map(|p| p.z).unwrap_or(0);
     if let Some(sk) = &md.skin {
+        // one-piece drawing: arms bend only as far as the picture can stretch without smearing.
+        // The limit is soft (tanh), so a big swing eases into it instead of stopping dead.
+        let (front, back) = if sk.whole {
+            let lim = |v: f32, max: f32| { let a = (v + 180.0).rem_euclid(360.0) - 180.0; max * (a / max).tanh() };
+            for (a, max) in [(2usize, 5.0f32), (3, 6.0), (4, 5.0), (5, 6.0)] { j[a] = lim(j[a], max); }
+            let limbs = |front: bool| {
+                let (s, a) = (side(front), if front { 4 } else { 2 });
+                let up = about(body, find(&format!("upper_arm_{s}")), d(j[a] + if front { br } else { -br }));
+                let fore = about(up, find(&format!("forearm_{s}")), d(j[a + 1]));
+                let l = if front { 8 } else { 6 };
+                let thigh = about(root, find(&format!("thigh_{s}")), d(j[l]));
+                let shin = about(thigh, find(&format!("shin_{s}")), -d(j[l + 1]));
+                (up, fore, thigh, shin)
+            };
+            (limbs(true), limbs(false))
+        } else { (front, back) };
         // left and right are screen sides of the drawing
         let (l, r) = if native > 0.0 { (&back, &front) } else { (&front, &back) };
         let mut bones = [body, head, l.0, r.0, l.1, r.1, l.2, r.2, l.3, r.3];

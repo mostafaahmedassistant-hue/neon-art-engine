@@ -128,3 +128,20 @@ swing-fire-fist swing-ground-pound swing-gunshot swing-arrow-shot swing-boomeran
     python3 tools/stylize.py in.png out.png --colour red --cutout    # الشخصية بس
     python3 tools/add_model.py hero.png my-hero --style blue --body slim   # موديل جديد بالستايل
 --cutout و add_model محتاجين: pip install rembg[cpu] pillow numpy
+
+## حركة الموديلز
+
+    issen do <أول فريم> <آخر فريم> <الموديل> <right|left> <الطول> <الحركة> <x>,<y> [<x2>,<y2>]
+
+- الحركات: idle walk run jump wave talk bow cheer sad attack dance
+- أكتر من حركة ورا بعض بانتقال ناعم: `walk:56+attack:40+idle` (الرقم = عدد الفريمات).
+- الموديل بيتحرك كقطعة واحدة، من غير قص، فالدراع حركته صغيرة.
+  لموديل دراعه مرسوم منفصل فعلاً: حط `"rig": "layers"` في `model.json`.
+
+### حركة خاصة لكل موديل: `own`
+
+    issen do 0 95 sheet06-02-ballerina right 0.6 own 0.5,0.93
+    issen do 0 143 red-duelist left 0.6 walk:56+own 0.9,0.93 0.7,0.93
+
+كل موديل ليه حلقة متصممة له (في `model.json` تحت `own`). لتعديلها غيّر صفه في
+`tools/own_motion.py` وشغّله: `python3 tools/own_motion.py` (من غير بناء تاني).
